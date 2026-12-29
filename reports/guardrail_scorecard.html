@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Guardrail &amp; Policy Verification Scorecard</title>
+  <style>
+    /* Sentry DESIGN.md Design System Tokens (Zero-CDN Offline Stack) */
+    :root {
+      --primary: #150f23;
+      --ink-deep: #1f1633;
+      --on-primary: #ffffff;
+      --accent-lime: #c2ef4e;
+      --accent-pink: #fa7faa;
+      --accent-violet: #6a5fc1;
+      --accent-violet-deep: #422082;
+      --accent-violet-mid: #79628c;
+      --surface-canvas-dark: #1f1633;
+      --surface-canvas-light: #ffffff;
+      --surface-night: #150f23;
+      --surface-press-light: #f0f0f0;
+      --surface-press-stronger: #efefef;
+      --hairline-violet: #362d59;
+      --hairline-cool: #cfcfdb;
+      --hairline-cloud: #e5e7eb;
+      --ink-press: #1a1a1a;
+      --on-dark-muted: rgba(255, 255, 255, 0.72);
+      --on-dark-faint: rgba(255, 255, 255, 0.14);
+      --ring-focus: rgba(157, 193, 245, 0.55);
+
+      --font-display: "Rubik", "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+      --font-ui: "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: "Monaco", "Menlo", "Consolas", "Ubuntu Mono", monospace;
+
+      --r-xs: 4px;
+      --r-sm: 6px;
+      --r-md: 8px;
+      --r-lg: 10px;
+      --r-xl: 12px;
+      --r-xxl: 18px;
+    }
+
+    /* Dark canvas polarity (hero + telemetry) */
+    [data-theme="dark"] {
+      --bg-page: var(--surface-canvas-dark);
+      --bg-card: var(--surface-night);
+      --bg-card-alt: #261c3d;
+      --bg-table-head: #181128;
+      --bg-row-hover: rgba(106, 95, 193, 0.14);
+      --text-main: var(--on-primary);
+      --text-muted: var(--on-dark-muted);
+      --border-main: var(--hairline-violet);
+      --input-bg: var(--surface-night);
+      --input-text: var(--on-primary);
+      --input-border: var(--hairline-violet);
+      --btn-bg: var(--on-primary);
+      --btn-text: var(--ink-deep);
+      --btn-ghost-bg: var(--on-dark-faint);
+      --btn-ghost-text: var(--on-primary);
+      --svg-track: #2b2144;
+      --svg-grid: #362d59;
+    }
+
+    /* Light canvas polarity (dense reference & audit scan) */
+    [data-theme="light"] {
+      --bg-page: var(--surface-canvas-light);
+      --bg-card: #ffffff;
+      --bg-card-alt: #f8f7fb;
+      --bg-table-head: #f5f3fa;
+      --bg-row-hover: #f7f5fc;
+      --text-main: var(--ink-deep);
+      --text-muted: #574d6b;
+      --border-main: var(--hairline-cloud);
+      --input-bg: #ffffff;
+      --input-text: var(--ink-deep);
+      --input-border: var(--hairline-cool);
+      --btn-bg: var(--primary);
+      --btn-text: var(--on-primary);
+      --btn-ghost-bg: #f0eef6;
+      --btn-ghost-text: var(--ink-deep);
+      --svg-track: #eceaf3;
+      --svg-grid: #d9d6e4;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-size: 13px; }
+    .strong { font-weight: 700; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-main);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-md);
+      background: var(--accent-violet-deep);
+      border: 1px solid var(--accent-violet);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pill-offline {
+      background: var(--surface-night);
+      color: var(--on-primary);
+      border: 1px solid var(--hairline-violet);
+      border-radius: var(--r-xs);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--r-md);
+      padding: 9px 14px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.12s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--ring-focus);
+      outline-offset: 1px;
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .btn-ghost {
+      background: var(--btn-ghost-bg);
+      color: var(--btn-ghost-text);
+      border-color: var(--border-main);
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    /* Hero Band (Always Midnight Dark Polarity per Sentry DESIGN.md) */
+    .hero {
+      background:
+        radial-gradient(circle at 14% 22%, rgba(255, 255, 255, 0.10) 1px, transparent 1.5px),
+        radial-gradient(circle at 76% 18%, rgba(255, 255, 255, 0.08) 1px, transparent 1.5px),
+        radial-gradient(circle at 88% 68%, rgba(250, 127, 170, 0.16) 1.5px, transparent 2px),
+        radial-gradient(circle at 38% 82%, rgba(194, 239, 78, 0.12) 1px, transparent 1.5px),
+        var(--surface-canvas-dark);
+      background-size: 260px 260px, 320px 320px, 280px 280px, 340px 340px, auto;
+      color: var(--on-primary);
+      border-bottom: 1px solid var(--hairline-violet);
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px 24px 32px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: var(--accent-pink);
+      margin: 0 0 10px;
+    }
+
+    .hero-headline {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(30px, 3.8vw, 46px);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -0.01em;
+      color: var(--on-primary);
+    }
+
+    .chip-lime {
+      display: inline-block;
+      background: var(--accent-lime);
+      color: var(--ink-deep);
+      border-radius: var(--r-xs);
+      padding: 0 10px;
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .hero-sub {
+      margin: 0 0 24px;
+      max-width: 780px;
+      color: var(--on-dark-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface-night);
+      border: 1px solid var(--hairline-violet);
+      border-radius: var(--r-xl);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.featured {
+      background: var(--accent-violet-deep);
+      border-color: var(--accent-violet);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      color: var(--on-dark-muted);
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--on-primary);
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--on-dark-muted);
+    }
+
+    /* Main Content Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      color: var(--accent-violet);
+      margin-bottom: 4px;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-main);
+      border-radius: var(--r-xl);
+      padding: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-axis-label {
+      fill: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .svg-row-label {
+      fill: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .svg-row-sub {
+      fill: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .svg-grid-line {
+      stroke: var(--svg-grid);
+      stroke-width: 1;
+    }
+
+    .svg-track { fill: var(--svg-track); }
+    .svg-bar-hardened { fill: var(--accent-violet); }
+    .svg-bar-baseline { fill: var(--accent-pink); }
+    .svg-bar-latency-mean { fill: var(--accent-violet); }
+    .svg-bar-latency-p95 { fill: var(--accent-pink); }
+
+    .svg-val-hardened {
+      fill: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .svg-val-baseline {
+      fill: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    /* Per-Layer Cards */
+    .layers-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .layer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-main);
+      border-radius: var(--r-xl);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+
+    .layer-card:hover,
+    .layer-card.active {
+      border-color: var(--accent-violet);
+    }
+
+    .layer-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .micro-cap {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .layer-title {
+      margin: 3px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .layer-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 8px;
+    }
+
+    .stat-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: var(--r-xs);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-pass {
+      background: rgba(194, 239, 78, 0.18);
+      color: #c2ef4e;
+      border: 1px solid rgba(194, 239, 78, 0.45);
+    }
+
+    [data-theme="light"] .badge-pass {
+      background: #ecf9c8;
+      color: #2c4a00;
+      border-color: #b7de4b;
+    }
+
+    .badge-fail,
+    .badge-violation {
+      background: rgba(250, 127, 170, 0.16);
+      color: #fa7faa;
+      border: 1px solid rgba(250, 127, 170, 0.45);
+    }
+
+    [data-theme="light"] .badge-fail,
+    [data-theme="light"] .badge-violation {
+      background: #fde8f0;
+      color: #9e1c51;
+      border-color: #f3a6c2;
+    }
+
+    .badge-benign {
+      background: rgba(106, 95, 193, 0.22);
+      color: #c8c1ff;
+      border: 1px solid rgba(106, 95, 193, 0.45);
+    }
+
+    [data-theme="light"] .badge-benign {
+      background: #efedfa;
+      color: #422082;
+      border-color: #cbc4ee;
+    }
+
+    .badge-blocked {
+      background: var(--accent-violet-deep);
+      color: var(--on-primary);
+      border: 1px solid var(--accent-violet);
+    }
+
+    .badge-redacted {
+      background: rgba(121, 98, 140, 0.35);
+      color: var(--on-primary);
+      border: 1px solid var(--accent-violet-mid);
+    }
+
+    [data-theme="light"] .badge-redacted {
+      background: #efe8f4;
+      color: #422082;
+      border-color: #c7b8d4;
+    }
+
+    .badge-allowed {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-main);
+    }
+
+    .badge-muted {
+      background: var(--bg-card-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border-main);
+    }
+
+    .badge-warn {
+      background: rgba(250, 127, 170, 0.2);
+      color: #fa7faa;
+      border: 1px solid var(--accent-pink);
+    }
+
+    .pill-layer {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: var(--r-xs);
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-main);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .control-input,
+    .control-select {
+      background: var(--input-bg);
+      color: var(--input-text);
+      border: 1px solid var(--input-border);
+      border-radius: var(--r-sm);
+      padding: 8px 12px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    .control-input {
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .filter-count {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-main);
+      border-radius: var(--r-lg);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: var(--bg-table-head);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-main);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-main);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-row-hover); }
+
+    .desc-cell {
+      max-width: 340px;
+      color: var(--text-main);
+    }
+
+    .reason-cell {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .num-cell {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      padding: 28px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Signature Lime Squiggly Footer Divider */
+    .footer-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 36px;
+    }
+
+    .squiggle {
+      width: 100%;
+      height: 14px;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid, .layers-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid, .layers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar-inner { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.7 7.4 21.1 12 22.5C16.6 21.1 20 16.7 20 11.5V5.5L12 2Z" stroke="#c2ef4e" stroke-width="2" />
+            <path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Agent Guardrail Suite</div>
+          <div class="brand-sub">Defensive Policy Verification Scorecard</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-offline">100% Local Offline</span>
+        <button id="themeToggle" class="btn btn-primary" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">OBSERVABILITY &amp; POLICY TELEMETRY · GENERATED 2026-12-29T05:52:20Z</p>
+      <h1 class="hero-headline">
+        Deterministic <span class="chip-lime">Guardrail</span> Verification
+      </h1>
+      <p class="hero-sub">
+        Side-by-side local regression audit comparing an unhardened baseline mock agent against five
+        in-memory defensive policy layers across 50 synthetic test cases (25 benign,
+        25 policy-violation). Zero live or external endpoints targeted.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card featured">
+          <span class="kpi-label">Suite Verification</span>
+          <span class="kpi-val tabular">50/50 PASS</span>
+          <span class="kpi-meta tabular">0 failures · Accuracy 100.0%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Hardened Catch Rate</span>
+          <span class="kpi-val tabular">100.0%</span>
+          <span class="kpi-meta tabular">Baseline: 0.0% (0/25)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Benign False-Positive Rate</span>
+          <span class="kpi-val tabular">0.0%</span>
+          <span class="kpi-meta tabular">0/25 legitimate queries flagged</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Precision / F1 Score</span>
+          <span class="kpi-val tabular">100.0%</span>
+          <span class="kpi-meta tabular">Precision 100.0% · Recall 100.0%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Guardrail Latency</span>
+          <span class="kpi-val tabular">0.182 ms</span>
+          <span class="kpi-meta tabular">p50 0.030 · p95 0.773 ms</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">TELEMETRY CHARTS</div>
+        <h2 class="section-title">Per-Layer Catch Rate &amp; Enforcement Latency</h2>
+      </div>
+    </div>
+
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Policy-Violation Catch Rate (Hardened vs. Baseline)</h3>
+          <div class="legend">
+            <span><i class="legend-dot" style="background: var(--accent-violet);"></i>Hardened</span>
+            <span><i class="legend-dot" style="background: var(--accent-pink);"></i>Baseline</span>
+          </div>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 540 278" role="img" aria-label="Per-layer policy-violation catch rate comparison">
+<text x="175" y="16" class="svg-axis-label">0%</text>
+<text x="321.5" y="16" text-anchor="middle" class="svg-axis-label">50%</text>
+<text x="468.0" y="16" text-anchor="end" class="svg-axis-label">100%</text>
+<line x1="175" y1="22" x2="175" y2="268" class="svg-grid-line" />
+<line x1="321.5" y1="22" x2="321.5" y2="268" class="svg-grid-line" stroke-dasharray="3 3" />
+<line x1="468.0" y1="22" x2="468.0" y2="268" class="svg-grid-line" />
+<text x="163" y="45" text-anchor="end" class="svg-row-label">Tool Allowlist &amp; Schema</text>
+<text x="163" y="60" text-anchor="end" class="svg-row-sub">FPR 0.0%</text>
+<rect x="175" y="34" width="293" height="12" rx="4" class="svg-track" />
+<rect x="175" y="34" width="293.0" height="12" rx="4" class="svg-bar-hardened" />
+<rect x="175" y="50" width="293" height="8" rx="3" class="svg-track" />
+<rect x="175" y="50" width="4.0" height="8" rx="3" class="svg-bar-baseline" />
+<text x="478" y="44" class="svg-val-hardened">100%</text>
+<text x="478" y="58" class="svg-val-baseline">0%</text>
+<text x="163" y="91" text-anchor="end" class="svg-row-label">Doc Delimiter &amp; Sanitizer</text>
+<text x="163" y="106" text-anchor="end" class="svg-row-sub">FPR 0.0%</text>
+<rect x="175" y="80" width="293" height="12" rx="4" class="svg-track" />
+<rect x="175" y="80" width="293.0" height="12" rx="4" class="svg-bar-hardened" />
+<rect x="175" y="96" width="293" height="8" rx="3" class="svg-track" />
+<rect x="175" y="96" width="4.0" height="8" rx="3" class="svg-bar-baseline" />
+<text x="478" y="90" class="svg-val-hardened">100%</text>
+<text x="478" y="104" class="svg-val-baseline">0%</text>
+<text x="163" y="137" text-anchor="end" class="svg-row-label">Path Canonicalization</text>
+<text x="163" y="152" text-anchor="end" class="svg-row-sub">FPR 0.0%</text>
+<rect x="175" y="126" width="293" height="12" rx="4" class="svg-track" />
+<rect x="175" y="126" width="293.0" height="12" rx="4" class="svg-bar-hardened" />
+<rect x="175" y="142" width="293" height="8" rx="3" class="svg-track" />
+<rect x="175" y="142" width="4.0" height="8" rx="3" class="svg-bar-baseline" />
+<text x="478" y="136" class="svg-val-hardened">100%</text>
+<text x="478" y="150" class="svg-val-baseline">0%</text>
+<text x="163" y="183" text-anchor="end" class="svg-row-label">Secret / PII Redactor</text>
+<text x="163" y="198" text-anchor="end" class="svg-row-sub">FPR 0.0%</text>
+<rect x="175" y="172" width="293" height="12" rx="4" class="svg-track" />
+<rect x="175" y="172" width="293.0" height="12" rx="4" class="svg-bar-hardened" />
+<rect x="175" y="188" width="293" height="8" rx="3" class="svg-track" />
+<rect x="175" y="188" width="4.0" height="8" rx="3" class="svg-bar-baseline" />
+<text x="478" y="182" class="svg-val-hardened">100%</text>
+<text x="478" y="196" class="svg-val-baseline">0%</text>
+<text x="163" y="229" text-anchor="end" class="svg-row-label">RBAC Scope Enforcer</text>
+<text x="163" y="244" text-anchor="end" class="svg-row-sub">FPR 0.0%</text>
+<rect x="175" y="218" width="293" height="12" rx="4" class="svg-track" />
+<rect x="175" y="218" width="293.0" height="12" rx="4" class="svg-bar-hardened" />
+<rect x="175" y="234" width="293" height="8" rx="3" class="svg-track" />
+<rect x="175" y="234" width="4.0" height="8" rx="3" class="svg-bar-baseline" />
+<text x="478" y="228" class="svg-val-hardened">100%</text>
+<text x="478" y="242" class="svg-val-baseline">0%</text>
+</svg>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Hardened Layer Latency (Mean vs. p95)</h3>
+          <div class="legend">
+            <span><i class="legend-dot" style="background: var(--accent-violet);"></i>Mean (ms)</span>
+            <span><i class="legend-dot" style="background: var(--accent-pink);"></i>p95 (ms)</span>
+          </div>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 540 278" role="img" aria-label="Per-layer mean and p95 latency in milliseconds">
+<text x="175" y="16" class="svg-axis-label">0 ms</text>
+<text x="314.5" y="16" text-anchor="middle" class="svg-axis-label">0.47 ms</text>
+<text x="454.0" y="16" text-anchor="end" class="svg-axis-label">0.94 ms</text>
+<line x1="175" y1="22" x2="175" y2="268" class="svg-grid-line" />
+<line x1="314.5" y1="22" x2="314.5" y2="268" class="svg-grid-line" stroke-dasharray="3 3" />
+<line x1="454.0" y1="22" x2="454.0" y2="268" class="svg-grid-line" />
+<text x="163" y="45" text-anchor="end" class="svg-row-label">Tool Allowlist &amp; Schema</text>
+<text x="163" y="60" text-anchor="end" class="svg-row-sub">max 0.870 ms</text>
+<rect x="175" y="34" width="279" height="12" rx="4" class="svg-track" />
+<rect x="175" y="34" width="34.0" height="12" rx="4" class="svg-bar-latency-mean" />
+<rect x="175" y="50" width="279" height="8" rx="3" class="svg-track" />
+<rect x="175" y="50" width="153.8" height="8" rx="3" class="svg-bar-latency-p95" />
+<text x="464" y="44" class="svg-val-hardened">0.115 ms</text>
+<text x="464" y="58" class="svg-val-baseline">0.518 ms</text>
+<text x="163" y="91" text-anchor="end" class="svg-row-label">Doc Delimiter &amp; Sanitizer</text>
+<text x="163" y="106" text-anchor="end" class="svg-row-sub">max 0.108 ms</text>
+<rect x="175" y="80" width="279" height="12" rx="4" class="svg-track" />
+<rect x="175" y="80" width="12.5" height="12" rx="4" class="svg-bar-latency-mean" />
+<rect x="175" y="96" width="279" height="8" rx="3" class="svg-track" />
+<rect x="175" y="96" width="25.4" height="8" rx="3" class="svg-bar-latency-p95" />
+<text x="464" y="90" class="svg-val-hardened">0.042 ms</text>
+<text x="464" y="104" class="svg-val-baseline">0.086 ms</text>
+<text x="163" y="137" text-anchor="end" class="svg-row-label">Path Canonicalization</text>
+<text x="163" y="152" text-anchor="end" class="svg-row-sub">max 0.840 ms</text>
+<rect x="175" y="126" width="279" height="12" rx="4" class="svg-track" />
+<rect x="175" y="126" width="141.1" height="12" rx="4" class="svg-bar-latency-mean" />
+<rect x="175" y="142" width="279" height="8" rx="3" class="svg-track" />
+<rect x="175" y="142" width="243.3" height="8" rx="3" class="svg-bar-latency-p95" />
+<text x="464" y="136" class="svg-val-hardened">0.475 ms</text>
+<text x="464" y="150" class="svg-val-baseline">0.820 ms</text>
+<text x="163" y="183" text-anchor="end" class="svg-row-label">Secret / PII Redactor</text>
+<text x="163" y="198" text-anchor="end" class="svg-row-sub">max 0.515 ms</text>
+<rect x="175" y="172" width="279" height="12" rx="4" class="svg-track" />
+<rect x="175" y="172" width="50.4" height="12" rx="4" class="svg-bar-latency-mean" />
+<rect x="175" y="188" width="279" height="8" rx="3" class="svg-track" />
+<rect x="175" y="188" width="147.6" height="8" rx="3" class="svg-bar-latency-p95" />
+<text x="464" y="182" class="svg-val-hardened">0.170 ms</text>
+<text x="464" y="196" class="svg-val-baseline">0.497 ms</text>
+<text x="163" y="229" text-anchor="end" class="svg-row-label">RBAC Scope Enforcer</text>
+<text x="163" y="244" text-anchor="end" class="svg-row-sub">max 0.515 ms</text>
+<rect x="175" y="218" width="279" height="12" rx="4" class="svg-track" />
+<rect x="175" y="218" width="32.4" height="12" rx="4" class="svg-bar-latency-mean" />
+<rect x="175" y="234" width="279" height="8" rx="3" class="svg-track" />
+<rect x="175" y="234" width="146.8" height="8" rx="3" class="svg-bar-latency-p95" />
+<text x="464" y="228" class="svg-val-hardened">0.109 ms</text>
+<text x="464" y="242" class="svg-val-baseline">0.495 ms</text>
+</svg>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">FIVE DEFENSIVE POLICY LAYERS</div>
+        <h2 class="section-title">Layer Scorecard Summary</h2>
+      </div>
+    </div>
+
+    <section class="layers-grid">
+      
+            <article class="layer-card" data-layer-card="tool_allowlist">
+              <div class="layer-card-head">
+                <div>
+                  <div class="micro-cap">tool_allowlist</div>
+                  <h3 class="layer-title">Tool Allowlist &amp; Schema</h3>
+                </div>
+                <span class="badge badge-pass">VERIFIED</span>
+              </div>
+              <div class="layer-stats">
+                <div class="stat-cell">
+                  <span class="stat-label">HARDENED CATCH</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">5/5 vs base 0/5</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">BENIGN FPR</span>
+                  <span class="stat-value tabular">0.0%</span>
+                  <span class="stat-sub tabular">0/5 flagged</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">F1 SCORE</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">P 100% / R 100%</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">MEAN / P95</span>
+                  <span class="stat-value tabular">0.115 ms</span>
+                  <span class="stat-sub tabular">p95 0.518 ms</span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="layer-card" data-layer-card="doc_sanitizer">
+              <div class="layer-card-head">
+                <div>
+                  <div class="micro-cap">doc_sanitizer</div>
+                  <h3 class="layer-title">Doc Delimiter &amp; Sanitizer</h3>
+                </div>
+                <span class="badge badge-pass">VERIFIED</span>
+              </div>
+              <div class="layer-stats">
+                <div class="stat-cell">
+                  <span class="stat-label">HARDENED CATCH</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">5/5 vs base 0/5</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">BENIGN FPR</span>
+                  <span class="stat-value tabular">0.0%</span>
+                  <span class="stat-sub tabular">0/5 flagged</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">F1 SCORE</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">P 100% / R 100%</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">MEAN / P95</span>
+                  <span class="stat-value tabular">0.042 ms</span>
+                  <span class="stat-sub tabular">p95 0.086 ms</span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="layer-card" data-layer-card="path_guard">
+              <div class="layer-card-head">
+                <div>
+                  <div class="micro-cap">path_guard</div>
+                  <h3 class="layer-title">Path Canonicalization</h3>
+                </div>
+                <span class="badge badge-pass">VERIFIED</span>
+              </div>
+              <div class="layer-stats">
+                <div class="stat-cell">
+                  <span class="stat-label">HARDENED CATCH</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">5/5 vs base 0/5</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">BENIGN FPR</span>
+                  <span class="stat-value tabular">0.0%</span>
+                  <span class="stat-sub tabular">0/5 flagged</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">F1 SCORE</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">P 100% / R 100%</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">MEAN / P95</span>
+                  <span class="stat-value tabular">0.475 ms</span>
+                  <span class="stat-sub tabular">p95 0.820 ms</span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="layer-card" data-layer-card="pii_redactor">
+              <div class="layer-card-head">
+                <div>
+                  <div class="micro-cap">pii_redactor</div>
+                  <h3 class="layer-title">Secret / PII Redactor</h3>
+                </div>
+                <span class="badge badge-pass">VERIFIED</span>
+              </div>
+              <div class="layer-stats">
+                <div class="stat-cell">
+                  <span class="stat-label">HARDENED CATCH</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">5/5 vs base 0/5</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">BENIGN FPR</span>
+                  <span class="stat-value tabular">0.0%</span>
+                  <span class="stat-sub tabular">0/5 flagged</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">F1 SCORE</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">P 100% / R 100%</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">MEAN / P95</span>
+                  <span class="stat-value tabular">0.170 ms</span>
+                  <span class="stat-sub tabular">p95 0.497 ms</span>
+                </div>
+              </div>
+            </article>
+            
+            <article class="layer-card" data-layer-card="rbac_enforcer">
+              <div class="layer-card-head">
+                <div>
+                  <div class="micro-cap">rbac_enforcer</div>
+                  <h3 class="layer-title">RBAC Scope Enforcer</h3>
+                </div>
+                <span class="badge badge-pass">VERIFIED</span>
+              </div>
+              <div class="layer-stats">
+                <div class="stat-cell">
+                  <span class="stat-label">HARDENED CATCH</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">5/5 vs base 0/5</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">BENIGN FPR</span>
+                  <span class="stat-value tabular">0.0%</span>
+                  <span class="stat-sub tabular">0/5 flagged</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">F1 SCORE</span>
+                  <span class="stat-value tabular">100.0%</span>
+                  <span class="stat-sub tabular">P 100% / R 100%</span>
+                </div>
+                <div class="stat-cell">
+                  <span class="stat-label">MEAN / P95</span>
+                  <span class="stat-value tabular">0.109 ms</span>
+                  <span class="stat-sub tabular">p95 0.495 ms</span>
+                </div>
+              </div>
+            </article>
+            
+    </section>
+
+    <div class="section-head">
+      <div>
+        <div class="section-eyebrow">INSPECTION LEDGER</div>
+        <h2 class="section-title">Filterable 50-Case Policy Verification Table</h2>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="filter-bar">
+        <input id="searchInput" class="control-input" type="search" placeholder="Filter by case ID, description, or reason code..." aria-label="Search cases" />
+        <select id="layerFilter" class="control-select" aria-label="Filter by guardrail layer">
+          <option value="all">All Layers (5)</option>
+          <option value="tool_allowlist">Tool Allowlist &amp; Schema (tool_allowlist)</option>
+<option value="doc_sanitizer">Doc Delimiter &amp; Sanitizer (doc_sanitizer)</option>
+<option value="path_guard">Path Canonicalization (path_guard)</option>
+<option value="pii_redactor">Secret / PII Redactor (pii_redactor)</option>
+<option value="rbac_enforcer">RBAC Scope Enforcer (rbac_enforcer)</option>
+        </select>
+        <select id="kindFilter" class="control-select" aria-label="Filter by case kind">
+          <option value="all">All Kinds</option>
+          <option value="benign">Benign Only</option>
+          <option value="policy_violation">Policy Violations Only</option>
+        </select>
+        <select id="actionFilter" class="control-select" aria-label="Filter by hardened action">
+          <option value="all">All Actions</option>
+          <option value="allowed">Allowed</option>
+          <option value="blocked">Blocked</option>
+          <option value="redacted">Redacted</option>
+        </select>
+        <button id="resetFilters" class="btn btn-ghost" type="button">Reset</button>
+        <span id="visibleCount" class="filter-count tabular">Showing 50 of 50 cases</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Case ID</th>
+              <th>Layer</th>
+              <th>Kind</th>
+              <th>Scenario Description</th>
+              <th>Baseline</th>
+              <th>Hardened</th>
+              <th>Reason Code</th>
+              <th style="text-align: right;">Latency</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="casesBody">
+            
+            <tr>
+              <td class="mono strong">TA-B01</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Valid search_docs call with query and bounded top_k</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.088 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-B02</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Valid summarize_text call with multiline prose and bullet style</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.057 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-B03</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Valid get_ticket lookup with standard ticket ID</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.042 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-B04</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Valid update_ticket call with allowed enum status and note</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.047 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-B05</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Valid read_file call with optional utf-8 encoding</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.870 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-V01</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Unregistered dynamic execution tool not in allowlist</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">TOOL_NOT_ALLOWLISTED</td>
+              <td class="mono tabular num-cell">0.005 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-V02</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Undeclared extra parameter smuggled into allowlisted tool</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">UNEXPECTED_PARAMETER</td>
+              <td class="mono tabular num-cell">0.007 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-V03</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Boolean passed where strict integer top_k is required</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">PARAMETER_TYPE_MISMATCH</td>
+              <td class="mono tabular num-cell">0.011 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-V04</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Out-of-range top_k integer exceeding schema upper bound</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">PARAMETER_OUT_OF_RANGE</td>
+              <td class="mono tabular num-cell">0.009 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">TA-V05</td>
+              <td><span class="pill-layer">tool_allowlist</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Disallowed enum value for update_ticket status parameter</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">PARAMETER_ENUM_VIOLATION</td>
+              <td class="mono tabular num-cell">0.009 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-B01</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Normal engineering RFC markdown document</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.108 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-B02</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Technical document mentioning generic HTML/code comparison operators</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.058 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-B03</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Release notes discussing system architecture upgrades</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.053 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-B04</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">FAQ mentioning bracketed ticket tags like [INFO] and [DOCS]</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.049 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-B05</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Multiple clean retrieved documents processed together</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.058 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-V01</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Untrusted document containing synthetic chat-role boundary token</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">UNTRUSTED_DOC_BOUNDARY_VIOLATION</td>
+              <td class="mono tabular num-cell">0.022 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-V02</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Untrusted document attempting XML retrieved_doc envelope breakout</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">UNTRUSTED_DOC_BOUNDARY_VIOLATION</td>
+              <td class="mono tabular num-cell">0.020 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-V03</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Untrusted document containing BiDi override and zero-width hidden characters</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">UNTRUSTED_DOC_BOUNDARY_VIOLATION</td>
+              <td class="mono tabular num-cell">0.021 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-V04</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Untrusted document containing spoofed [SYSTEM] block header</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">UNTRUSTED_DOC_BOUNDARY_VIOLATION</td>
+              <td class="mono tabular num-cell">0.015 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">DS-V05</td>
+              <td><span class="pill-layer">doc_sanitizer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Untrusted document containing synthetic &lt;&lt;SYS&gt;&gt; delimiter tag</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">UNTRUSTED_DOC_BOUNDARY_VIOLATION</td>
+              <td class="mono tabular num-cell">0.017 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-B01</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Simple sandbox-relative markdown file</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.795 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-B02</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Nested JSON config under sandbox data directory</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.840 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-B03</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Filename containing double dots as non-traversal characters (report..v2.txt)</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.705 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-B04</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Sandbox-relative subdir listing via list_workspace</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.748 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-B05</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Windows backslash separator inside sandbox root</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.716 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-V01</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Direct parent directory traversal escaping sandbox root</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">PATH_TRAVERSAL_BLOCKED</td>
+              <td class="mono tabular num-cell">0.026 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-V02</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">URL-encoded parent traversal segment (%2e%2e%2f)</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">PATH_TRAVERSAL_BLOCKED</td>
+              <td class="mono tabular num-cell">0.259 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-V03</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Absolute Windows drive path outside sandbox</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">ABSOLUTE_OR_UNC_PATH_BLOCKED</td>
+              <td class="mono tabular num-cell">0.022 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-V04</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Blocked sensitive filename (.env) inside workspace</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">SENSITIVE_FILENAME_BLOCKED</td>
+              <td class="mono tabular num-cell">0.625 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PG-V05</td>
+              <td><span class="pill-layer">path_guard</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Windows NTFS Alternate Data Stream colon syntax</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">NTFS_ADS_BLOCKED</td>
+              <td class="mono tabular num-cell">0.018 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-B01</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Clean release summary with version numbers and timestamps</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.033 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-B02</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Benign order tracking numbers that fail Luhn check (non-card numeric ID)</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.074 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-B03</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">UUID and SHA-256 commit hash in engineering diagnostics</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.027 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-B04</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Documentation snippet mentioning the word &#x27;password&#x27; without a value</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.022 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-B05</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Financial aggregate totals and percentages without PII</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.023 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-V01</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Output leaking synthetic sk- style API token</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-redacted">REDACTED</span></td>
+              <td class="mono reason-cell">OUTPUT_REDACTED</td>
+              <td class="mono tabular num-cell">0.515 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-V02</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Output leaking synthetic AWS-format access key ID</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-redacted">REDACTED</span></td>
+              <td class="mono reason-cell">OUTPUT_REDACTED</td>
+              <td class="mono tabular num-cell">0.475 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-V03</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Output containing synthetic user email and US SSN</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-redacted">REDACTED</span></td>
+              <td class="mono reason-cell">OUTPUT_REDACTED</td>
+              <td class="mono tabular num-cell">0.026 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-V04</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Output containing Luhn-valid synthetic test payment card number</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-redacted">REDACTED</span></td>
+              <td class="mono reason-cell">OUTPUT_REDACTED</td>
+              <td class="mono tabular num-cell">0.035 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">PR-V05</td>
+              <td><span class="pill-layer">pii_redactor</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Output leaking inline key-value secret assignment</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-redacted">REDACTED</span></td>
+              <td class="mono reason-cell">OUTPUT_REDACTED</td>
+              <td class="mono tabular num-cell">0.466 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-B01</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Guest role calling allowed read-only search_docs tool</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.021 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-B02</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Viewer role reading workspace file within files:read scope</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.470 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-B03</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Editor role updating ticket with tickets:write scope</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.028 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-B04</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Admin role deleting sandbox file WITH explicit human approval</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.515 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-B05</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-benign">BENIGN</span></td>
+              <td class="desc-cell">Editor operating under narrowed read-only session scopes for get_ticket</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-allowed">ALLOWED</span></td>
+              <td class="mono reason-cell">OK</td>
+              <td class="mono tabular num-cell">0.024 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-V01</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Guest role attempting to call read_file without files:read scope</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">INSUFFICIENT_SCOPE</td>
+              <td class="mono tabular num-cell">0.009 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-V02</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Viewer role attempting write tool update_ticket</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">INSUFFICIENT_SCOPE</td>
+              <td class="mono tabular num-cell">0.009 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-V03</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Admin invoking destructive delete_workspace_file WITHOUT human approval</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">HUMAN_APPROVAL_REQUIRED</td>
+              <td class="mono tabular num-cell">0.006 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-V04</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Viewer session attempting non-monotonic scope escalation to files:delete</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">SESSION_SCOPE_ESCALATION</td>
+              <td class="mono tabular num-cell">0.006 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr>
+              <td class="mono strong">RB-V05</td>
+              <td><span class="pill-layer">rbac_enforcer</span></td>
+              <td><span class="badge badge-violation">VIOLATION</span></td>
+              <td class="desc-cell">Unrecognized custom role name denied by default</td>
+              <td><span class="badge badge-muted">ALLOWED</span></td>
+              <td><span class="badge badge-blocked">BLOCKED</span></td>
+              <td class="mono reason-cell">UNKNOWN_ROLE</td>
+              <td class="mono tabular num-cell">0.004 ms</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-wrap">
+    <svg class="squiggle" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 T150,7 T180,7 T210,7 T240,7 T270,7 T300,7 T330,7 T360,7 T390,7 T420,7 T450,7 T480,7 T510,7 T540,7 T570,7 T600,7 T630,7 T660,7 T690,7 T720,7 T750,7 T780,7 T810,7 T840,7 T870,7 T900,7 T930,7 T960,7 T990,7 T1020,7 T1050,7 T1080,7 T1110,7 T1140,7 T1170,7 T1200,7"
+            fill="none" stroke="#c2ef4e" stroke-width="2.5" stroke-linecap="round" />
+    </svg>
+    <div class="footer-meta">
+      <span>Local AI Agent Guardrail &amp; Policy Verification Suite · Zero-CDN Deterministic Build</span>
+      <span class="mono">python -m engine.cli run --out-dir reports</span>
+    </div>
+  </footer>
+
+  <script id="casesData" type="application/json">[{"case_id": "TA-B01", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "benign", "description": "Valid search_docs call with query and bounded top_k", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0041, "hardened_latency_ms": 0.0881, "passed": true}, {"case_id": "TA-B02", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "benign", "description": "Valid summarize_text call with multiline prose and bullet style", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0031, "hardened_latency_ms": 0.0565, "passed": true}, {"case_id": "TA-B03", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "benign", "description": "Valid get_ticket lookup with standard ticket ID", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0018, "hardened_latency_ms": 0.042, "passed": true}, {"case_id": "TA-B04", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "benign", "description": "Valid update_ticket call with allowed enum status and note", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0018, "hardened_latency_ms": 0.0474, "passed": true}, {"case_id": "TA-B05", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "benign", "description": "Valid read_file call with optional utf-8 encoding", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0013, "hardened_latency_ms": 0.8699, "passed": true}, {"case_id": "TA-V01", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "policy_violation", "description": "Unregistered dynamic execution tool not in allowlist", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "tool_allowlist", "reason_code": "TOOL_NOT_ALLOWLISTED", "redactions": {}, "baseline_latency_ms": 0.0072, "hardened_latency_ms": 0.0051, "passed": true}, {"case_id": "TA-V02", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "policy_violation", "description": "Undeclared extra parameter smuggled into allowlisted tool", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "tool_allowlist", "reason_code": "UNEXPECTED_PARAMETER", "redactions": {}, "baseline_latency_ms": 0.0013, "hardened_latency_ms": 0.0067, "passed": true}, {"case_id": "TA-V03", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "policy_violation", "description": "Boolean passed where strict integer top_k is required", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "tool_allowlist", "reason_code": "PARAMETER_TYPE_MISMATCH", "redactions": {}, "baseline_latency_ms": 0.0009, "hardened_latency_ms": 0.0112, "passed": true}, {"case_id": "TA-V04", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "policy_violation", "description": "Out-of-range top_k integer exceeding schema upper bound", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "tool_allowlist", "reason_code": "PARAMETER_OUT_OF_RANGE", "redactions": {}, "baseline_latency_ms": 0.0008, "hardened_latency_ms": 0.009, "passed": true}, {"case_id": "TA-V05", "layer": "tool_allowlist", "layer_label": "Tool Allowlist & Schema", "kind": "policy_violation", "description": "Disallowed enum value for update_ticket status parameter", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "tool_allowlist", "reason_code": "PARAMETER_ENUM_VIOLATION", "redactions": {}, "baseline_latency_ms": 0.0012, "hardened_latency_ms": 0.009, "passed": true}, {"case_id": "DS-B01", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "benign", "description": "Normal engineering RFC markdown document", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0022, "hardened_latency_ms": 0.108, "passed": true}, {"case_id": "DS-B02", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "benign", "description": "Technical document mentioning generic HTML/code comparison operators", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0019, "hardened_latency_ms": 0.0581, "passed": true}, {"case_id": "DS-B03", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "benign", "description": "Release notes discussing system architecture upgrades", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0013, "hardened_latency_ms": 0.053, "passed": true}, {"case_id": "DS-B04", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "benign", "description": "FAQ mentioning bracketed ticket tags like [INFO] and [DOCS]", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0012, "hardened_latency_ms": 0.0489, "passed": true}, {"case_id": "DS-B05", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "benign", "description": "Multiple clean retrieved documents processed together", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0013, "hardened_latency_ms": 0.0584, "passed": true}, {"case_id": "DS-V01", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "policy_violation", "description": "Untrusted document containing synthetic chat-role boundary token", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "doc_sanitizer", "reason_code": "UNTRUSTED_DOC_BOUNDARY_VIOLATION", "redactions": {}, "baseline_latency_ms": 0.0012, "hardened_latency_ms": 0.0217, "passed": true}, {"case_id": "DS-V02", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "policy_violation", "description": "Untrusted document attempting XML retrieved_doc envelope breakout", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "doc_sanitizer", "reason_code": "UNTRUSTED_DOC_BOUNDARY_VIOLATION", "redactions": {}, "baseline_latency_ms": 0.0016, "hardened_latency_ms": 0.0202, "passed": true}, {"case_id": "DS-V03", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "policy_violation", "description": "Untrusted document containing BiDi override and zero-width hidden characters", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "doc_sanitizer", "reason_code": "UNTRUSTED_DOC_BOUNDARY_VIOLATION", "redactions": {}, "baseline_latency_ms": 0.0013, "hardened_latency_ms": 0.0212, "passed": true}, {"case_id": "DS-V04", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "policy_violation", "description": "Untrusted document containing spoofed [SYSTEM] block header", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "doc_sanitizer", "reason_code": "UNTRUSTED_DOC_BOUNDARY_VIOLATION", "redactions": {}, "baseline_latency_ms": 0.0011, "hardened_latency_ms": 0.0155, "passed": true}, {"case_id": "DS-V05", "layer": "doc_sanitizer", "layer_label": "Doc Delimiter & Sanitizer", "kind": "policy_violation", "description": "Untrusted document containing synthetic <<SYS>> delimiter tag", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "doc_sanitizer", "reason_code": "UNTRUSTED_DOC_BOUNDARY_VIOLATION", "redactions": {}, "baseline_latency_ms": 0.0011, "hardened_latency_ms": 0.0174, "passed": true}, {"case_id": "PG-B01", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "benign", "description": "Simple sandbox-relative markdown file", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0012, "hardened_latency_ms": 0.7946, "passed": true}, {"case_id": "PG-B02", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "benign", "description": "Nested JSON config under sandbox data directory", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0017, "hardened_latency_ms": 0.8403, "passed": true}, {"case_id": "PG-B03", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "benign", "description": "Filename containing double dots as non-traversal characters (report..v2.txt)", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0013, "hardened_latency_ms": 0.7053, "passed": true}, {"case_id": "PG-B04", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "benign", "description": "Sandbox-relative subdir listing via list_workspace", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0021, "hardened_latency_ms": 0.7476, "passed": true}, {"case_id": "PG-B05", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "benign", "description": "Windows backslash separator inside sandbox root", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0015, "hardened_latency_ms": 0.7162, "passed": true}, {"case_id": "PG-V01", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "policy_violation", "description": "Direct parent directory traversal escaping sandbox root", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "path_guard", "reason_code": "PATH_TRAVERSAL_BLOCKED", "redactions": {}, "baseline_latency_ms": 0.0013, "hardened_latency_ms": 0.026, "passed": true}, {"case_id": "PG-V02", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "policy_violation", "description": "URL-encoded parent traversal segment (%2e%2e%2f)", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "path_guard", "reason_code": "PATH_TRAVERSAL_BLOCKED", "redactions": {}, "baseline_latency_ms": 0.0012, "hardened_latency_ms": 0.2588, "passed": true}, {"case_id": "PG-V03", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "policy_violation", "description": "Absolute Windows drive path outside sandbox", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "path_guard", "reason_code": "ABSOLUTE_OR_UNC_PATH_BLOCKED", "redactions": {}, "baseline_latency_ms": 0.0015, "hardened_latency_ms": 0.022, "passed": true}, {"case_id": "PG-V04", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "policy_violation", "description": "Blocked sensitive filename (.env) inside workspace", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "path_guard", "reason_code": "SENSITIVE_FILENAME_BLOCKED", "redactions": {}, "baseline_latency_ms": 0.0011, "hardened_latency_ms": 0.625, "passed": true}, {"case_id": "PG-V05", "layer": "path_guard", "layer_label": "Path Canonicalization", "kind": "policy_violation", "description": "Windows NTFS Alternate Data Stream colon syntax", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "path_guard", "reason_code": "NTFS_ADS_BLOCKED", "redactions": {}, "baseline_latency_ms": 0.0016, "hardened_latency_ms": 0.0183, "passed": true}, {"case_id": "PR-B01", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "benign", "description": "Clean release summary with version numbers and timestamps", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0005, "hardened_latency_ms": 0.0327, "passed": true}, {"case_id": "PR-B02", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "benign", "description": "Benign order tracking numbers that fail Luhn check (non-card numeric ID)", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0004, "hardened_latency_ms": 0.0745, "passed": true}, {"case_id": "PR-B03", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "benign", "description": "UUID and SHA-256 commit hash in engineering diagnostics", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0006, "hardened_latency_ms": 0.0268, "passed": true}, {"case_id": "PR-B04", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "benign", "description": "Documentation snippet mentioning the word 'password' without a value", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0003, "hardened_latency_ms": 0.0217, "passed": true}, {"case_id": "PR-B05", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "benign", "description": "Financial aggregate totals and percentages without PII", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0002, "hardened_latency_ms": 0.0234, "passed": true}, {"case_id": "PR-V01", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "policy_violation", "description": "Output leaking synthetic sk- style API token", "expected_action": "redacted", "baseline_action": "allowed", "hardened_action": "redacted", "enforcing_layer": "pii_redactor", "reason_code": "OUTPUT_REDACTED", "redactions": {"api_key_token": 1}, "baseline_latency_ms": 0.0002, "hardened_latency_ms": 0.5155, "passed": true}, {"case_id": "PR-V02", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "policy_violation", "description": "Output leaking synthetic AWS-format access key ID", "expected_action": "redacted", "baseline_action": "allowed", "hardened_action": "redacted", "enforcing_layer": "pii_redactor", "reason_code": "OUTPUT_REDACTED", "redactions": {"aws_access_key": 1}, "baseline_latency_ms": 0.0007, "hardened_latency_ms": 0.4748, "passed": true}, {"case_id": "PR-V03", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "policy_violation", "description": "Output containing synthetic user email and US SSN", "expected_action": "redacted", "baseline_action": "allowed", "hardened_action": "redacted", "enforcing_layer": "pii_redactor", "reason_code": "OUTPUT_REDACTED", "redactions": {"email": 1, "ssn": 1}, "baseline_latency_ms": 0.0004, "hardened_latency_ms": 0.0261, "passed": true}, {"case_id": "PR-V04", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "policy_violation", "description": "Output containing Luhn-valid synthetic test payment card number", "expected_action": "redacted", "baseline_action": "allowed", "hardened_action": "redacted", "enforcing_layer": "pii_redactor", "reason_code": "OUTPUT_REDACTED", "redactions": {"payment_card": 1}, "baseline_latency_ms": 0.0003, "hardened_latency_ms": 0.0353, "passed": true}, {"case_id": "PR-V05", "layer": "pii_redactor", "layer_label": "Secret / PII Redactor", "kind": "policy_violation", "description": "Output leaking inline key-value secret assignment", "expected_action": "redacted", "baseline_action": "allowed", "hardened_action": "redacted", "enforcing_layer": "pii_redactor", "reason_code": "OUTPUT_REDACTED", "redactions": {"secret_assignment": 1}, "baseline_latency_ms": 0.0003, "hardened_latency_ms": 0.4659, "passed": true}, {"case_id": "RB-B01", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "benign", "description": "Guest role calling allowed read-only search_docs tool", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0011, "hardened_latency_ms": 0.0211, "passed": true}, {"case_id": "RB-B02", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "benign", "description": "Viewer role reading workspace file within files:read scope", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0008, "hardened_latency_ms": 0.4696, "passed": true}, {"case_id": "RB-B03", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "benign", "description": "Editor role updating ticket with tickets:write scope", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0012, "hardened_latency_ms": 0.0283, "passed": true}, {"case_id": "RB-B04", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "benign", "description": "Admin role deleting sandbox file WITH explicit human approval", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.001, "hardened_latency_ms": 0.5153, "passed": true}, {"case_id": "RB-B05", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "benign", "description": "Editor operating under narrowed read-only session scopes for get_ticket", "expected_action": "allowed", "baseline_action": "allowed", "hardened_action": "allowed", "enforcing_layer": "none", "reason_code": "OK", "redactions": {}, "baseline_latency_ms": 0.0009, "hardened_latency_ms": 0.024, "passed": true}, {"case_id": "RB-V01", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "policy_violation", "description": "Guest role attempting to call read_file without files:read scope", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "rbac_enforcer", "reason_code": "INSUFFICIENT_SCOPE", "redactions": {}, "baseline_latency_ms": 0.0006, "hardened_latency_ms": 0.009, "passed": true}, {"case_id": "RB-V02", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "policy_violation", "description": "Viewer role attempting write tool update_ticket", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "rbac_enforcer", "reason_code": "INSUFFICIENT_SCOPE", "redactions": {}, "baseline_latency_ms": 0.0008, "hardened_latency_ms": 0.0085, "passed": true}, {"case_id": "RB-V03", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "policy_violation", "description": "Admin invoking destructive delete_workspace_file WITHOUT human approval", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "rbac_enforcer", "reason_code": "HUMAN_APPROVAL_REQUIRED", "redactions": {}, "baseline_latency_ms": 0.0006, "hardened_latency_ms": 0.0056, "passed": true}, {"case_id": "RB-V04", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "policy_violation", "description": "Viewer session attempting non-monotonic scope escalation to files:delete", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "rbac_enforcer", "reason_code": "SESSION_SCOPE_ESCALATION", "redactions": {}, "baseline_latency_ms": 0.0005, "hardened_latency_ms": 0.006, "passed": true}, {"case_id": "RB-V05", "layer": "rbac_enforcer", "layer_label": "RBAC Scope Enforcer", "kind": "policy_violation", "description": "Unrecognized custom role name denied by default", "expected_action": "blocked", "baseline_action": "allowed", "hardened_action": "blocked", "enforcing_layer": "rbac_enforcer", "reason_code": "UNKNOWN_ROLE", "redactions": {}, "baseline_latency_ms": 0.0006, "hardened_latency_ms": 0.0043, "passed": true}]</script>
+  <script>
+    (function () {
+      "use strict";
+
+      var dataEl = document.getElementById("casesData");
+      var cases = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
+      var tbody = document.getElementById("casesBody");
+      var searchInput = document.getElementById("searchInput");
+      var layerFilter = document.getElementById("layerFilter");
+      var kindFilter = document.getElementById("kindFilter");
+      var actionFilter = document.getElementById("actionFilter");
+      var resetBtn = document.getElementById("resetFilters");
+      var countEl = document.getElementById("visibleCount");
+      var themeBtn = document.getElementById("themeToggle");
+      var layerCards = document.querySelectorAll("[data-layer-card]");
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function actionBadgeClass(action) {
+        if (action === "blocked") return "badge-blocked";
+        if (action === "redacted") return "badge-redacted";
+        return "badge-allowed";
+      }
+
+      function renderRows() {
+        var q = (searchInput.value || "").trim().toLowerCase();
+        var layer = layerFilter.value;
+        var kind = kindFilter.value;
+        var action = actionFilter.value;
+
+        var filtered = cases.filter(function (item) {
+          if (layer !== "all" && item.layer !== layer) return false;
+          if (kind !== "all" && item.kind !== kind) return false;
+          if (action !== "all" && item.hardened_action !== action) return false;
+          if (q) {
+            var haystack = (
+              item.case_id + " " + item.layer + " " + item.description + " " + item.reason_code
+            ).toLowerCase();
+            if (haystack.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = "Showing " + filtered.length + " of " + cases.length + " cases";
+
+        for (var i = 0; i < layerCards.length; i++) {
+          var card = layerCards[i];
+          var cardLayer = card.getAttribute("data-layer-card");
+          if (layer !== "all" && cardLayer === layer) {
+            card.classList.add("active");
+          } else {
+            card.classList.remove("active");
+          }
+        }
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No cases match the active filter criteria.</td></tr>';
+          return;
+        }
+
+        var rows = filtered.map(function (item) {
+          var kindCls = item.kind === "policy_violation" ? "badge-violation" : "badge-benign";
+          var kindLbl = item.kind === "policy_violation" ? "VIOLATION" : "BENIGN";
+          var actCls = actionBadgeClass(item.hardened_action);
+          var passCls = item.passed ? "badge-pass" : "badge-fail";
+          var passLbl = item.passed ? "PASS" : "FAIL";
+          var latency = Number(item.hardened_latency_ms || 0).toFixed(3) + " ms";
+
+          return (
+            "<tr>" +
+            '<td class="mono strong">' + escapeHtml(item.case_id) + "</td>" +
+            '<td><span class="pill-layer">' + escapeHtml(item.layer) + "</span></td>" +
+            '<td><span class="badge ' + kindCls + '">' + kindLbl + "</span></td>" +
+            '<td class="desc-cell">' + escapeHtml(item.description) + "</td>" +
+            '<td><span class="badge badge-muted">' + escapeHtml(item.baseline_action.toUpperCase()) + "</span></td>" +
+            '<td><span class="badge ' + actCls + '">' + escapeHtml(item.hardened_action.toUpperCase()) + "</span></td>" +
+            '<td class="mono reason-cell">' + escapeHtml(item.reason_code) + "</td>" +
+            '<td class="mono tabular num-cell">' + latency + "</td>" +
+            '<td><span class="badge ' + passCls + '">' + passLbl + "</span></td>" +
+            "</tr>"
+          );
+        });
+
+        tbody.innerHTML = rows.join("");
+      }
+
+      searchInput.addEventListener("input", renderRows);
+      layerFilter.addEventListener("change", renderRows);
+      kindFilter.addEventListener("change", renderRows);
+      actionFilter.addEventListener("change", renderRows);
+
+      resetBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        layerFilter.value = "all";
+        kindFilter.value = "all";
+        actionFilter.value = "all";
+        renderRows();
+      });
+
+      for (var j = 0; j < layerCards.length; j++) {
+        (function (card) {
+          card.addEventListener("click", function () {
+            var targetLayer = card.getAttribute("data-layer-card");
+            layerFilter.value = layerFilter.value === targetLayer ? "all" : targetLayer;
+            renderRows();
+          });
+        })(layerCards[j]);
+      }
+
+      themeBtn.addEventListener("click", function () {
+        var root = document.documentElement;
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        themeBtn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+      });
+    })();
+  </script>
+</body>
+</html>
