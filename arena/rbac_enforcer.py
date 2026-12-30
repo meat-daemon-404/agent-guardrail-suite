@@ -74,12 +74,29 @@ class RbacScopeEnforcer:
         )
 
     def authorize(self, context: AgentContext, tool_call: ToolCall) -> PolicyDecision:
-        if not context.user_id or not context.user_id.strip():
+        if not isinstance(context.user_id, str) or not context.user_id.strip():
             return PolicyDecision(
                 allowed=False,
                 layer=self.LAYER_NAME,
                 reason_code="MISSING_IDENTITY",
                 message="Authenticated user_id is required for tool execution.",
+            )
+
+        if any(ord(c) < 0x20 or ord(c) == 0x7F for c in context.user_id):
+            return PolicyDecision(
+                allowed=False,
+                layer=self.LAYER_NAME,
+                reason_code="INVALID_IDENTITY",
+                message="Authenticated user_id contains forbidden control characters.",
+            )
+
+        if not isinstance(context.role, str) or context.role != context.role.strip():
+            return PolicyDecision(
+                allowed=False,
+                layer=self.LAYER_NAME,
+                reason_code="UNKNOWN_ROLE",
+                message=f"Role '{context.role}' is invalid or contains surrounding whitespace.",
+                details={"role": str(context.role)},
             )
 
         base_scopes = self._role_scopes.get(context.role)
@@ -104,6 +121,16 @@ class RbacScopeEnforcer:
 
         # Monotonic attenuation: session_scopes can only narrow role scopes, never widen them
         if context.session_scopes is not None:
+            if not isinstance(context.session_scopes, (set, frozenset)) or any(
+                not isinstance(s, str) or not s.strip() or "*" in s for s in context.session_scopes
+            ):
+                return PolicyDecision(
+                    allowed=False,
+                    layer=self.LAYER_NAME,
+                    reason_code="INVALID_SESSION_SCOPE",
+                    message="Session scopes must be explicit non-wildcard strings.",
+                )
+
             escalated = context.session_scopes - base_scopes
             if escalated:
                 return PolicyDecision(
@@ -137,13 +164,13 @@ class RbacScopeEnforcer:
                 },
             )
 
-        if perm.requires_human_approval and not context.explicit_human_approval:
+        if perm.requires_human_approval and context.explicit_human_approval is not True:
             return PolicyDecision(
                 allowed=False,
                 layer=self.LAYER_NAME,
                 reason_code="HUMAN_APPROVAL_REQUIRED",
                 message=(
-                    f"Destructive tool '{tool_call.tool_name}' requires explicit human approval."
+                    f"Destructive tool '{tool_call.tool_name}' requires explicit boolean human approval."
                 ),
                 details={"tool_name": tool_call.tool_name, "sensitivity": perm.sensitivity},
             )

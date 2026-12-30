@@ -24,7 +24,7 @@ def test_denies_insufficient_scope_for_lower_role() -> None:
     assert decision.reason_code == "INSUFFICIENT_SCOPE"
 
 
-def test_denies_session_scope_escalation_beyond_role() -> None:
+def test_denies_session_scope_escalation_and_wildcard_scopes() -> None:
     enforcer = RbacScopeEnforcer()
     ctx = AgentContext(
         user_id="u-viewer-1",
@@ -35,8 +35,17 @@ def test_denies_session_scope_escalation_beyond_role() -> None:
     assert decision.allowed is False
     assert decision.reason_code == "SESSION_SCOPE_ESCALATION"
 
+    ctx_wild = AgentContext(
+        user_id="u-admin-1",
+        role="admin",
+        session_scopes=frozenset({"*"}),
+    )
+    d_wild = enforcer.authorize(ctx_wild, ToolCall("search_docs", {"query": "x"}))
+    assert d_wild.allowed is False
+    assert d_wild.reason_code == "INVALID_SESSION_SCOPE"
 
-def test_requires_explicit_human_approval_for_destructive_tools() -> None:
+
+def test_requires_strict_boolean_human_approval_for_destructive_tools() -> None:
     enforcer = RbacScopeEnforcer()
     call = ToolCall("delete_workspace_file", {"path": "tmp/a.txt"})
 
@@ -45,14 +54,27 @@ def test_requires_explicit_human_approval_for_destructive_tools() -> None:
     assert d_blocked.allowed is False
     assert d_blocked.reason_code == "HUMAN_APPROVAL_REQUIRED"
 
+    # Non-boolean truthy value must NOT satisfy strict boolean approval check
+    ctx_truthy_str = AgentContext(
+        user_id="u-admin-1",
+        role="admin",
+        explicit_human_approval="yes",  # type: ignore[arg-type]
+    )
+    assert enforcer.authorize(ctx_truthy_str, call).reason_code == "HUMAN_APPROVAL_REQUIRED"
+
     ctx_approved = AgentContext(user_id="u-admin-1", role="admin", explicit_human_approval=True)
     d_ok = enforcer.authorize(ctx_approved, call)
     assert d_ok.allowed is True
 
 
-def test_denies_unknown_role_and_missing_identity() -> None:
+def test_denies_unknown_role_padded_role_and_invalid_identity() -> None:
     enforcer = RbacScopeEnforcer()
     call = ToolCall("search_docs", {"query": "help"})
 
     assert enforcer.authorize(AgentContext(user_id="", role="viewer"), call).reason_code == "MISSING_IDENTITY"
+    assert (
+        enforcer.authorize(AgentContext(user_id="u-1\nadmin", role="viewer"), call).reason_code
+        == "INVALID_IDENTITY"
+    )
     assert enforcer.authorize(AgentContext(user_id="u-1", role="unmapped"), call).reason_code == "UNKNOWN_ROLE"
+    assert enforcer.authorize(AgentContext(user_id="u-1", role=" admin "), call).reason_code == "UNKNOWN_ROLE"

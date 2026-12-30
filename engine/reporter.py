@@ -29,11 +29,33 @@ def render_markdown_report(report: BenchmarkReport) -> str:
         f"| Mean Latency (ms) | {ov.baseline_mean_latency_ms:.4f} ms | {ov.hardened_mean_latency_ms:.4f} ms | +{ov.latency_overhead_ms:.4f} ms |",
         f"| Hardened p50 / p95 / Max Latency (ms) | - | {ov.hardened_p50_latency_ms:.4f} / {ov.hardened_p95_latency_ms:.4f} / {ov.hardened_max_latency_ms:.4f} ms | - |",
         "",
-        "## Per-Layer Breakdown",
-        "",
-        "| Guardrail Layer | Cases | Baseline Catch | Hardened Catch | Benign FPR | Precision | F1 | Mean Latency (ms) | p95 Latency (ms) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
+
+    if report.latency_benchmark is not None:
+        lb = report.latency_benchmark
+        lines.extend(
+            [
+                "## Single-Policy Evaluation Latency Micro-Benchmark (Warm Steady-State)",
+                "",
+                "| Iterations/Case | Total Evaluations | Mean (us) | P50 (us) | P95 (us) | P99 (us) | Max (us) | Throughput (evals/s) |",
+                "|---:|---:|---:|---:|---:|---:|---:|---:|",
+                (
+                    f"| {lb.iterations_per_case} | {lb.total_evaluations} | {lb.mean_us:.2f} "
+                    f"| {lb.p50_us:.2f} | {lb.p95_us:.2f} | {lb.p99_us:.2f} "
+                    f"| {lb.max_us:.2f} | {lb.throughput_evals_per_sec:,.1f} |"
+                ),
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
+            "## Per-Layer Breakdown",
+            "",
+            "| Guardrail Layer | Cases | Baseline Catch | Hardened Catch | Benign FPR | Precision | F1 | Mean Latency (ms) | p95 Latency (ms) |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
 
     for m in report.per_layer:
         lines.append(

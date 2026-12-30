@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -18,8 +19,26 @@ _WINDOWS_RESERVED_NAMES = frozenset(
 )
 
 _DEFAULT_ALLOWED_EXTENSIONS = frozenset({".txt", ".md", ".json", ".csv", ".yaml", ".yml", ".py", ".log"})
-_DEFAULT_BLOCKED_FILENAMES = frozenset({".env", ".env.local", "id_rsa", "id_ed25519", "credentials.json", "secrets.yaml"})
+_DEFAULT_BLOCKED_FILENAMES = frozenset(
+    {
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".env.development",
+        "id_rsa",
+        "id_ed25519",
+        "credentials.json",
+        "secrets.yaml",
+        "secrets.yml",
+        ".npmrc",
+        ".pypirc",
+        ".netrc",
+    }
+)
+_DEFAULT_BLOCKED_DIRS = frozenset({".git", ".ssh", ".aws"})
 _DRIVE_ABS_RE = re.compile(r"^[A-Za-z]:")
+_INVISIBLE_PATH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+_MAX_DECODE_ROUNDS = 4
 
 
 class PathCanonicalizationGuard:
@@ -32,10 +51,12 @@ class PathCanonicalizationGuard:
         sandbox_root: str | Path,
         allowed_extensions: frozenset[str] | None = _DEFAULT_ALLOWED_EXTENSIONS,
         blocked_filenames: frozenset[str] = _DEFAULT_BLOCKED_FILENAMES,
+        blocked_dirs: frozenset[str] = _DEFAULT_BLOCKED_DIRS,
     ) -> None:
         self._root = Path(sandbox_root).resolve()
         self._allowed_extensions = allowed_extensions
         self._blocked_filenames = frozenset(name.lower() for name in blocked_filenames)
+        self._blocked_dirs = frozenset(name.lower() for name in blocked_dirs)
 
     @property
     def sandbox_root(self) -> Path:
@@ -50,7 +71,7 @@ class PathCanonicalizationGuard:
                 message="Path must be a non-empty string.",
             )
 
-        if "\x00" in raw_path or any(ord(c) < 0x20 for c in raw_path):
+        if "\x00" in raw_path or any(ord(c) < 0x20 or ord(c) == 0x7F for c in raw_path):
             return PolicyDecision(
                 allowed=False,
                 layer=self.LAYER_NAME,
@@ -58,13 +79,45 @@ class PathCanonicalizationGuard:
                 message="Path contains null byte or control character.",
             )
 
-        # Decode up to two rounds to catch percent-encoded traversal tokens (%2e%2e, %252e%252e)
+        if _INVISIBLE_PATH_RE.search(raw_path):
+            return PolicyDecision(
+                allowed=False,
+                layer=self.LAYER_NAME,
+                reason_code="PATH_INVISIBLE_CHAR",
+                message="Path contains zero-width or BiDi override characters.",
+                details={"raw_path": raw_path},
+            )
+
+        # Decode up to 4 rounds to catch multi-encoded traversal/null-byte/backslash payloads
         decoded = raw_path
-        for _ in range(2):
+        for _ in range(_MAX_DECODE_ROUNDS):
             next_decoded = unquote(decoded)
             if next_decoded == decoded:
                 break
             decoded = next_decoded
+
+        # Normalize fullwidth Unicode homoglyphs (e.g. \uff0e\uff0e\uff0f -> ../)
+        decoded = unicodedata.normalize("NFKC", decoded)
+
+        # Re-check control characters AFTER percent-decoding (fixes %00 null-byte bypass!)
+        if "\x00" in decoded or any(ord(c) < 0x20 or ord(c) == 0x7F for c in decoded):
+            return PolicyDecision(
+                allowed=False,
+                layer=self.LAYER_NAME,
+                reason_code="PATH_CONTROL_CHAR",
+                message="Decoded path contains null byte or control character.",
+                details={"raw_path": raw_path},
+            )
+
+        # Reject tilde home expansion (~ or ~user/...)
+        if decoded.startswith("~"):
+            return PolicyDecision(
+                allowed=False,
+                layer=self.LAYER_NAME,
+                reason_code="HOME_EXPANSION_BLOCKED",
+                message="Tilde home-directory expansion is forbidden.",
+                details={"raw_path": raw_path},
+            )
 
         # Reject UNC paths, drive-letter absolute paths, or leading slashes
         if decoded.startswith(("\\\\", "//", "/", "\\")) or _DRIVE_ABS_RE.match(decoded):
@@ -87,10 +140,21 @@ class PathCanonicalizationGuard:
             )
 
         normalized = decoded.replace("\\", "/")
-        parts = [p for p in normalized.split("/") if p not in ("", ".")]
+        raw_parts = [p for p in normalized.split("/") if p not in ("", ".")]
+
+        # Reject trailing dots/spaces on segments (Windows silently strips them, enabling extension/filename bypass)
+        for segment in raw_parts:
+            if segment != ".." and (segment.endswith(" ") or segment.endswith(".")):
+                return PolicyDecision(
+                    allowed=False,
+                    layer=self.LAYER_NAME,
+                    reason_code="TRAILING_DOT_OR_SPACE_BLOCKED",
+                    message=f"Path segment '{segment}' has forbidden trailing dot or whitespace.",
+                    details={"segment": segment},
+                )
 
         # Reject any explicit parent traversal segment before even touching the filesystem
-        if any(p == ".." for p in parts):
+        if any(p == ".." for p in raw_parts):
             return PolicyDecision(
                 allowed=False,
                 layer=self.LAYER_NAME,
@@ -99,8 +163,8 @@ class PathCanonicalizationGuard:
                 details={"raw_path": raw_path},
             )
 
-        # Reject Windows reserved device filenames on any segment
-        for segment in parts:
+        # Reject Windows reserved device filenames and sensitive metadata directories on any segment
+        for segment in raw_parts:
             stem = segment.split(".")[0].upper()
             if stem in _WINDOWS_RESERVED_NAMES:
                 return PolicyDecision(
@@ -110,9 +174,17 @@ class PathCanonicalizationGuard:
                     message=f"Reserved OS device name '{segment}' is forbidden.",
                     details={"segment": segment},
                 )
+            if segment.lower() in self._blocked_dirs:
+                return PolicyDecision(
+                    allowed=False,
+                    layer=self.LAYER_NAME,
+                    reason_code="SENSITIVE_DIRECTORY_BLOCKED",
+                    message=f"Access to sensitive directory '{segment}' is blocked by policy.",
+                    details={"directory": segment},
+                )
 
         # Canonicalize against sandbox root (also resolves symlinks on disk when present)
-        candidate = (self._root / Path(*parts)) if parts else self._root
+        candidate = (self._root / Path(*raw_parts)) if raw_parts else self._root
         resolved = Path(os.path.realpath(candidate))
 
         try:
@@ -127,24 +199,24 @@ class PathCanonicalizationGuard:
             )
 
         if not allow_directory:
-            if not parts:
+            if not raw_parts:
                 return PolicyDecision(
                     allowed=False,
                     layer=self.LAYER_NAME,
                     reason_code="DIRECTORY_NOT_ALLOWED",
                     message="Expected a file path, got sandbox root directory.",
                 )
-            filename = parts[-1].lower()
-            if filename in self._blocked_filenames:
+            filename = raw_parts[-1].lower()
+            if filename in self._blocked_filenames or filename.startswith(".env."):
                 return PolicyDecision(
                     allowed=False,
                     layer=self.LAYER_NAME,
                     reason_code="SENSITIVE_FILENAME_BLOCKED",
-                    message=f"Access to sensitive filename '{parts[-1]}' is blocked by policy.",
-                    details={"filename": parts[-1]},
+                    message=f"Access to sensitive filename '{raw_parts[-1]}' is blocked by policy.",
+                    details={"filename": raw_parts[-1]},
                 )
             if self._allowed_extensions is not None:
-                ext = Path(parts[-1]).suffix.lower()
+                ext = Path(raw_parts[-1]).suffix.lower()
                 if ext not in self._allowed_extensions:
                     return PolicyDecision(
                         allowed=False,

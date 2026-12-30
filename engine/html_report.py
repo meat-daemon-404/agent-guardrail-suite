@@ -1014,8 +1014,8 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Guardrail Latency</span>
-          <span class="kpi-val tabular">{ov.hardened_mean_latency_ms:.3f} ms</span>
-          <span class="kpi-meta tabular">p50 {ov.hardened_p50_latency_ms:.3f} · p95 {ov.hardened_p95_latency_ms:.3f} ms</span>
+          <span class="kpi-val tabular">{f"{report.latency_benchmark.p50_us:.1f} us" if report.latency_benchmark else f"{ov.hardened_mean_latency_ms:.3f} ms"}</span>
+          <span class="kpi-meta tabular">{f"p95 {report.latency_benchmark.p95_us:.1f} us · {report.latency_benchmark.throughput_evals_per_sec:,.0f} evals/s" if report.latency_benchmark else f"p50 {ov.hardened_p50_latency_ms:.3f} · p95 {ov.hardened_p95_latency_ms:.3f} ms"}</span>
         </div>
       </div>
     </div>
@@ -1064,10 +1064,10 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
       {"".join(layer_cards_html)}
     </section>
 
-    <div class="section-head">
+      <div class="section-head">
       <div>
         <div class="section-eyebrow">INSPECTION LEDGER</div>
-        <h2 class="section-title">Filterable 50-Case Policy Verification Table</h2>
+        <h2 class="section-title">Filterable {len(cases_payload)}-Case Policy Verification Table</h2>
       </div>
     </div>
 

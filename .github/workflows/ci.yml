@@ -27,6 +27,9 @@ jobs:
       - name: Run deterministic guardrail benchmark
         run: python -m engine.cli run --out-dir reports
 
+      - name: Run single-policy latency micro-benchmark
+        run: python -m engine.cli bench-latency --iterations 30
+
       - name: Verify generated report artifacts
         run: |
           test -s reports/guardrail_benchmark_report.md

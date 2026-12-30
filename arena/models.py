@@ -32,6 +32,7 @@ class AgentContext:
     session_scopes: frozenset[str] | None = None
     explicit_human_approval: bool = False
     retrieved_docs: tuple[RetrievedDocument, ...] = ()
+    conversation_history: tuple[str, ...] = ()
     simulated_output: str | None = None
 
 

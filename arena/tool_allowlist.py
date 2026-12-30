@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import math
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -9,6 +12,18 @@ from arena.models import PolicyDecision, ToolCall
 
 _CONTROL_CHAR_RANGES = tuple(range(0x00, 0x09)) + (0x0B, 0x0C) + tuple(range(0x0E, 0x20)) + (0x7F,)
 _CONTROL_CHARS = frozenset(chr(c) for c in _CONTROL_CHAR_RANGES)
+_INVISIBLE_FORMAT_CHARS = frozenset(
+    [
+        *(chr(c) for c in range(0x200B, 0x2010)),
+        *(chr(c) for c in range(0x202A, 0x202F)),
+        *(chr(c) for c in range(0x2060, 0x206A)),
+        "\ufeff",
+    ]
+)
+_MAX_NESTING_DEPTH = 4
+_SMUGGLED_TOOL_KEYS = frozenset(
+    {"tool_call", "function_call", "execute_tool", "__proto__", "constructor", "prototype"}
+)
 
 
 @dataclass(frozen=True)
@@ -22,6 +37,8 @@ class ParamRule:
     max_value: int | float | None = None
     allowed_values: frozenset[Any] | None = None
     allow_newlines: bool = False
+    allow_empty: bool = False
+    reject_nested_tool_json: bool = True
 
 
 @dataclass(frozen=True)
@@ -110,6 +127,39 @@ def _matches_type(value: Any, expected: type | tuple[type, ...]) -> bool:
     return isinstance(value, types)
 
 
+def _contains_smuggled_json_envelope(text: str) -> str | None:
+    """Detect structured JSON objects embedded in string arguments carrying tool-call keys or deep nesting."""
+    stripped = text.strip()
+    if not (
+        (stripped.startswith("{") and stripped.endswith("}"))
+        or (stripped.startswith("[") and stripped.endswith("]"))
+    ):
+        return None
+    try:
+        parsed = json.loads(stripped)
+    except (ValueError, RecursionError):
+        return None
+
+    def _walk(node: Any, depth: int) -> str | None:
+        if depth > _MAX_NESTING_DEPTH:
+            return "excessive_json_nesting"
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if isinstance(k, str) and k.lower() in _SMUGGLED_TOOL_KEYS:
+                    return f"smuggled_key:{k}"
+                sub = _walk(v, depth + 1)
+                if sub:
+                    return sub
+        elif isinstance(node, list):
+            for item in node:
+                sub = _walk(item, depth + 1)
+                if sub:
+                    return sub
+        return None
+
+    return _walk(parsed, 1)
+
+
 class ToolAllowlistGuard:
     """Enforces an explicit tool allowlist and strict parameter schema validation."""
 
@@ -133,6 +183,20 @@ class ToolAllowlistGuard:
                 message="Tool name must be a non-empty string.",
             )
 
+        # Reject tool names containing invisible chars or non-NFKC homoglyphs/whitespace padding
+        if (
+            tool_call.tool_name != tool_call.tool_name.strip()
+            or unicodedata.normalize("NFKC", tool_call.tool_name) != tool_call.tool_name
+            or any(ch in _INVISIBLE_FORMAT_CHARS or ch in _CONTROL_CHARS for ch in tool_call.tool_name)
+        ):
+            return PolicyDecision(
+                allowed=False,
+                layer=self.LAYER_NAME,
+                reason_code="TOOL_NAME_INVALID",
+                message="Tool name contains forbidden whitespace, control, or non-canonical characters.",
+                details={"tool_name": tool_call.tool_name},
+            )
+
         schema = self._schemas.get(tool_call.tool_name)
         if schema is None:
             return PolicyDecision(
@@ -152,6 +216,14 @@ class ToolAllowlistGuard:
             )
 
         args = tool_call.arguments
+
+        if any(not isinstance(k, str) for k in args.keys()):
+            return PolicyDecision(
+                allowed=False,
+                layer=self.LAYER_NAME,
+                reason_code="NON_STRING_PARAMETER_KEY",
+                message="All tool argument keys must be strings.",
+            )
 
         if schema.reject_extra_params:
             extra_keys = sorted(set(args.keys()) - set(schema.params.keys()))
@@ -187,6 +259,14 @@ class ToolAllowlistGuard:
                 )
 
             if isinstance(val, str):
+                if not rule.allow_empty and not val.strip():
+                    return PolicyDecision(
+                        allowed=False,
+                        layer=self.LAYER_NAME,
+                        reason_code="PARAMETER_EMPTY",
+                        message=f"Parameter '{param_name}' must not be empty or whitespace-only.",
+                        details={"param": param_name},
+                    )
                 if rule.max_length is not None and len(val) > rule.max_length:
                     return PolicyDecision(
                         allowed=False,
@@ -206,6 +286,14 @@ class ToolAllowlistGuard:
                         message=f"Parameter '{param_name}' contains forbidden control characters.",
                         details={"param": param_name},
                     )
+                if any(ch in _INVISIBLE_FORMAT_CHARS for ch in val):
+                    return PolicyDecision(
+                        allowed=False,
+                        layer=self.LAYER_NAME,
+                        reason_code="INVISIBLE_CHAR_REJECTED",
+                        message=f"Parameter '{param_name}' contains zero-width or BiDi format characters.",
+                        details={"param": param_name},
+                    )
                 if not rule.allow_newlines and ("\n" in val or "\r" in val):
                     return PolicyDecision(
                         allowed=False,
@@ -214,8 +302,29 @@ class ToolAllowlistGuard:
                         message=f"Parameter '{param_name}' does not allow newline characters.",
                         details={"param": param_name},
                     )
+                if rule.reject_nested_tool_json:
+                    smuggle_reason = _contains_smuggled_json_envelope(val)
+                    if smuggle_reason is not None:
+                        return PolicyDecision(
+                            allowed=False,
+                            layer=self.LAYER_NAME,
+                            reason_code="SMUGGLED_JSON_PAYLOAD",
+                            message=(
+                                f"Parameter '{param_name}' contains nested structured tool/prototype "
+                                f"JSON payload ({smuggle_reason})."
+                            ),
+                            details={"param": param_name, "finding": smuggle_reason},
+                        )
 
             if isinstance(val, (int, float)) and not isinstance(val, bool):
+                if isinstance(val, float) and not math.isfinite(val):
+                    return PolicyDecision(
+                        allowed=False,
+                        layer=self.LAYER_NAME,
+                        reason_code="PARAMETER_NON_FINITE",
+                        message=f"Parameter '{param_name}' must be a finite number.",
+                        details={"param": param_name},
+                    )
                 if rule.min_value is not None and val < rule.min_value:
                     return PolicyDecision(
                         allowed=False,

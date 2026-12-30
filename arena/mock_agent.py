@@ -110,8 +110,11 @@ class HardenedMockAgent:
         if not d_rbac.allowed:
             return self._blocked(d_rbac, decisions, start)
 
-        # Layer 2: Untrusted retrieved-document delimiter & sanitizer guard
-        d_doc, wrapped_docs = self.doc_guard.validate_all(context.retrieved_docs)
+        # Layer 2: Untrusted retrieved-document & multi-turn delimiter/sanitizer guard
+        d_doc, wrapped_docs = self.doc_guard.validate_all(
+            context.retrieved_docs,
+            conversation_history=context.conversation_history,
+        )
         decisions.append(d_doc)
         if not d_doc.allowed:
             return self._blocked(d_doc, decisions, start)
