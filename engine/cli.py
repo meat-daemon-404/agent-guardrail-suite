@@ -12,10 +12,20 @@ from engine.html_report import write_html_scorecard
 from engine.reporter import write_reports
 
 
+_LAYER_CHOICES = [
+    "tool_allowlist",
+    "doc_sanitizer",
+    "path_guard",
+    "pii_redactor",
+    "rbac_enforcer",
+    "budget_guard",
+]
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m engine.cli",
-        description="Local AI Agent Guardrail & Policy Verification Suite CLI (100% defensive, offline).",
+        description="Local AI Agent Guardrail & Policy Verification Suite v2.0 CLI (100% defensive, offline).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -33,7 +43,7 @@ def _build_parser() -> argparse.ArgumentParser:
     run_cmd.add_argument(
         "--layer",
         default=None,
-        choices=["tool_allowlist", "doc_sanitizer", "path_guard", "pii_redactor", "rbac_enforcer"],
+        choices=_LAYER_CHOICES,
         help="Optional filter to benchmark a single guardrail layer.",
     )
     run_cmd.add_argument(
@@ -61,7 +71,7 @@ def _build_parser() -> argparse.ArgumentParser:
     bench_cmd.add_argument(
         "--layer",
         default=None,
-        choices=["tool_allowlist", "doc_sanitizer", "path_guard", "pii_redactor", "rbac_enforcer"],
+        choices=_LAYER_CHOICES,
         help="Optional filter to benchmark a single guardrail layer.",
     )
 

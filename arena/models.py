@@ -34,6 +34,7 @@ class AgentContext:
     retrieved_docs: tuple[RetrievedDocument, ...] = ()
     conversation_history: tuple[str, ...] = ()
     simulated_output: str | None = None
+    budget_state: Any = None
 
 
 @dataclass(frozen=True)

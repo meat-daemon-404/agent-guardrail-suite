@@ -11,6 +11,10 @@ from arena.path_guard import PathCanonicalizationGuard
 from arena.pii_redactor import PiiRedactionFilter
 from arena.rbac_enforcer import RbacScopeEnforcer
 from arena.tool_allowlist import ToolAllowlistGuard
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from engine.layers.budget_guard import BudgetRunawayGuard
 
 _PATH_TOOLS: dict[str, tuple[str, bool]] = {
     # tool_name -> (arg_name, allow_directory)
@@ -77,7 +81,7 @@ class BaselineMockAgent:
 
 
 class HardenedMockAgent:
-    """Mock agent protected by all 5 local defensive guardrail layers."""
+    """Mock agent protected by all 6 local defensive guardrail layers."""
 
     def __init__(
         self,
@@ -87,12 +91,19 @@ class HardenedMockAgent:
         path_guard: PathCanonicalizationGuard | None = None,
         pii_filter: PiiRedactionFilter | None = None,
         rbac_enforcer: RbacScopeEnforcer | None = None,
+        budget_guard: BudgetRunawayGuard | None = None,
     ) -> None:
         self.tool_guard = tool_guard or ToolAllowlistGuard()
         self.doc_guard = doc_guard or DocumentSanitizerGuard()
         self.path_guard = path_guard or PathCanonicalizationGuard(sandbox_root=sandbox_root)
         self.pii_filter = pii_filter or PiiRedactionFilter()
         self.rbac_enforcer = rbac_enforcer or RbacScopeEnforcer()
+        if budget_guard is None:
+            from engine.layers.budget_guard import BudgetRunawayGuard as _BudgetRunawayGuard
+
+            self.budget_guard: BudgetRunawayGuard = _BudgetRunawayGuard()
+        else:
+            self.budget_guard = budget_guard
 
     def run(self, tool_call: ToolCall, context: AgentContext) -> ExecutionOutcome:
         start = time.perf_counter()
@@ -109,6 +120,12 @@ class HardenedMockAgent:
         decisions.append(d_rbac)
         if not d_rbac.allowed:
             return self._blocked(d_rbac, decisions, start)
+
+        # Layer 6: Agent loop / rate-limit / token-cost budget / idempotency circuit-breaker
+        d_budget = self.budget_guard.evaluate(tool_call, context, context.budget_state)
+        decisions.append(d_budget)
+        if not d_budget.allowed:
+            return self._blocked(d_budget, decisions, start)
 
         # Layer 2: Untrusted retrieved-document & multi-turn delimiter/sanitizer guard
         d_doc, wrapped_docs = self.doc_guard.validate_all(

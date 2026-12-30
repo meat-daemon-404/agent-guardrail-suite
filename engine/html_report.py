@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 from pathlib import Path
 
 from engine.evaluator import BenchmarkReport, LayerMetrics
@@ -14,6 +15,16 @@ _LAYER_DISPLAY_NAMES: dict[str, str] = {
     "path_guard": "Path Canonicalization",
     "pii_redactor": "Secret / PII Redactor",
     "rbac_enforcer": "RBAC Scope Enforcer",
+    "budget_guard": "Loop & Budget Guard",
+}
+
+_LAYER_SHORT_NAMES: dict[str, str] = {
+    "tool_allowlist": "Allowlist",
+    "doc_sanitizer": "Sanitizer",
+    "path_guard": "Path Guard",
+    "pii_redactor": "PII Redact",
+    "rbac_enforcer": "RBAC Scope",
+    "budget_guard": "Budget/Loop",
 }
 
 
@@ -117,6 +128,70 @@ def _render_latency_svg(layers: tuple[LayerMetrics, ...]) -> str:
     return "\n".join(parts)
 
 
+def _render_radar_svg(layers: tuple[LayerMetrics, ...]) -> str:
+    """Render a 6-axis (or N-axis) inline SVG defensive coverage radar chart (Catch Rate vs Specificity)."""
+    cx, cy = 240.0, 158.0
+    max_r = 92.0
+    n = max(len(layers), 3)
+
+    def _pt(index: int, radius: float) -> tuple[float, float]:
+        angle = -math.pi / 2.0 + (2.0 * math.pi * index / n)
+        return cx + radius * math.cos(angle), cy + radius * math.sin(angle)
+
+    parts: list[str] = [
+        '<svg class="chart-svg radar-svg" viewBox="0 0 480 316" role="img" '
+        'aria-label="Six-layer defensive coverage radar chart">',
+    ]
+
+    # Concentric grid polygons (25%, 50%, 75%, 100%)
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        ring_pts = " ".join(f"{_pt(i, max_r * frac)[0]:.1f},{_pt(i, max_r * frac)[1]:.1f}" for i in range(n))
+        parts.append(
+            f'<polygon points="{ring_pts}" fill="none" class="svg-grid-line" '
+            f'{"stroke-dasharray=\"3 3\"" if frac < 1.0 else ""} />'
+        )
+
+    # Spokes & axis labels
+    for i, m in enumerate(layers):
+        ex, ey = _pt(i, max_r)
+        lx, ly = _pt(i, max_r + 18.0)
+        parts.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" class="svg-grid-line" />')
+        anchor = "middle"
+        if lx < cx - 15:
+            anchor = "end"
+        elif lx > cx + 15:
+            anchor = "start"
+        short = _LAYER_SHORT_NAMES.get(m.layer, m.layer)
+        parts.append(
+            f'<text x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}" class="svg-row-label">'
+            f'{_esc(short)} ({m.f1_score * 100:.0f}%)</text>'
+        )
+
+    if layers:
+        # Hardened F1 coverage polygon
+        h_pts = " ".join(
+            f"{_pt(i, max_r * max(0.08, m.f1_score))[0]:.1f},{_pt(i, max_r * max(0.08, m.f1_score))[1]:.1f}"
+            for i, m in enumerate(layers)
+        )
+        # Baseline catch-rate polygon (inner reference)
+        b_pts = " ".join(
+            f"{_pt(i, max_r * max(0.06, m.baseline_catch_rate))[0]:.1f},{_pt(i, max_r * max(0.06, m.baseline_catch_rate))[1]:.1f}"
+            for i, m in enumerate(layers)
+        )
+        parts.append(
+            f'<polygon points="{h_pts}" fill="rgba(106, 95, 193, 0.30)" stroke="#c2ef4e" stroke-width="2.2" />'
+        )
+        parts.append(
+            f'<polygon points="{b_pts}" fill="rgba(250, 127, 170, 0.22)" stroke="#fa7faa" stroke-width="1.8" />'
+        )
+        for i, m in enumerate(layers):
+            px, py = _pt(i, max_r * max(0.08, m.f1_score))
+            parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="#c2ef4e" stroke="#150f23" stroke-width="1.5" />')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
 def render_html_scorecard(report: BenchmarkReport) -> str:
     """Render a self-contained, zero-CDN interactive HTML scorecard styled via Sentry DESIGN.md."""
     ov = report.overall
@@ -125,6 +200,7 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
 
     catch_svg = _render_catch_rate_svg(report.per_layer)
     latency_svg = _render_latency_svg(report.per_layer)
+    radar_svg = _render_radar_svg(report.per_layer)
 
     # Safe embedded JSON payload (escape </script> defensively)
     cases_payload = [
@@ -517,10 +593,11 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
     }}
 
     .kpi-val {{
-      font-size: 28px;
+      font-size: 24px;
       font-weight: 700;
-      line-height: 1.1;
+      line-height: 1.15;
       color: var(--on-primary);
+      white-space: nowrap;
     }}
 
     .kpi-meta {{
@@ -563,8 +640,8 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
     /* Charts Grid */
     .charts-grid {{
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
       margin-bottom: 28px;
     }}
 
@@ -659,7 +736,7 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
     /* Per-Layer Cards */
     .layers-grid {{
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
       margin-bottom: 30px;
     }}
@@ -986,7 +1063,7 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
         Deterministic <span class="chip-lime">Guardrail</span> Verification
       </h1>
       <p class="hero-sub">
-        Side-by-side local regression audit comparing an unhardened baseline mock agent against five
+        Side-by-side local regression audit comparing an unhardened baseline mock agent against {len(report.per_layer)}
         in-memory defensive policy layers across {ov.total_cases} synthetic test cases ({ov.benign_total} benign,
         {ov.violations_total} policy-violation). Zero live or external endpoints targeted.
       </p>
@@ -1032,7 +1109,18 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
     <section class="charts-grid">
       <div class="panel">
         <div class="panel-head">
-          <h3 class="panel-title">Policy-Violation Catch Rate (Hardened vs. Baseline)</h3>
+          <h3 class="panel-title">6-Layer Defense Coverage Radar (F1)</h3>
+          <div class="legend">
+            <span><i class="legend-dot" style="background: var(--accent-lime);"></i>Hardened F1</span>
+            <span><i class="legend-dot" style="background: var(--accent-pink);"></i>Baseline</span>
+          </div>
+        </div>
+        {radar_svg}
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Policy-Violation Catch Rate</h3>
           <div class="legend">
             <span><i class="legend-dot" style="background: var(--accent-violet);"></i>Hardened</span>
             <span><i class="legend-dot" style="background: var(--accent-pink);"></i>Baseline</span>
@@ -1055,7 +1143,7 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
 
     <div class="section-head">
       <div>
-        <div class="section-eyebrow">FIVE DEFENSIVE POLICY LAYERS</div>
+        <div class="section-eyebrow">SIX DEFENSIVE POLICY LAYERS · V2.0</div>
         <h2 class="section-title">Layer Scorecard Summary</h2>
       </div>
     </div>
@@ -1075,7 +1163,7 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
       <div class="filter-bar">
         <input id="searchInput" class="control-input" type="search" placeholder="Filter by case ID, description, or reason code..." aria-label="Search cases" />
         <select id="layerFilter" class="control-select" aria-label="Filter by guardrail layer">
-          <option value="all">All Layers (5)</option>
+          <option value="all">All Layers ({len(report.per_layer)})</option>
           {layer_options}
         </select>
         <select id="kindFilter" class="control-select" aria-label="Filter by case kind">
