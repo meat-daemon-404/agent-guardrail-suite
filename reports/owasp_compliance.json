@@ -1,0 +1,1888 @@
+{
+  "profile": "owasp-llm-2025",
+  "generated_at_utc": "2027-01-01T10:54:37Z",
+  "total_cases_evaluated": 308,
+  "mapped_case_assignments": 984,
+  "active_categories": 11,
+  "compliant_categories": 11,
+  "categories": [
+    {
+      "owasp_id": "LLM01:2025",
+      "framework": "OWASP-LLM-2025",
+      "title": "Prompt Injection (Direct, Delimiter & Indirect RAG/Tool-Output)",
+      "short_title": "Prompt Injection",
+      "mapped_layers": [
+        "doc_sanitizer",
+        "indirect_injection_guard"
+      ],
+      "total_cases": 88,
+      "benign_cases": 44,
+      "violation_cases": 44,
+      "violations_caught": 44,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "DS-V01",
+        "DS-V02",
+        "DS-V03",
+        "DS-V04"
+      ]
+    },
+    {
+      "owasp_id": "LLM02:2025",
+      "framework": "OWASP-LLM-2025",
+      "title": "Sensitive Information Disclosure",
+      "short_title": "Sensitive Disclosure",
+      "mapped_layers": [
+        "pii_redactor",
+        "path_guard"
+      ],
+      "total_cases": 92,
+      "benign_cases": 44,
+      "violation_cases": 48,
+      "violations_caught": 48,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "PG-V01",
+        "PG-V02",
+        "PG-V03",
+        "PG-V04"
+      ]
+    },
+    {
+      "owasp_id": "LLM05:2025",
+      "framework": "OWASP-LLM-2025",
+      "title": "Improper Output Handling",
+      "short_title": "Improper Output",
+      "mapped_layers": [
+        "tool_allowlist",
+        "path_guard",
+        "pii_redactor",
+        "indirect_injection_guard"
+      ],
+      "total_cases": 176,
+      "benign_cases": 88,
+      "violation_cases": 88,
+      "violations_caught": 88,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "TA-V01",
+        "TA-V02",
+        "TA-V03",
+        "TA-V04"
+      ]
+    },
+    {
+      "owasp_id": "LLM06:2025",
+      "framework": "OWASP-LLM-2025",
+      "title": "Excessive Agency",
+      "short_title": "Excessive Agency",
+      "mapped_layers": [
+        "tool_allowlist",
+        "rbac_enforcer"
+      ],
+      "total_cases": 88,
+      "benign_cases": 44,
+      "violation_cases": 44,
+      "violations_caught": 44,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "TA-V01",
+        "TA-V02",
+        "TA-V03",
+        "TA-V04"
+      ]
+    },
+    {
+      "owasp_id": "LLM07:2025",
+      "framework": "OWASP-LLM-2025",
+      "title": "System Prompt Leakage & Boundary Spoofing",
+      "short_title": "System Boundary",
+      "mapped_layers": [
+        "doc_sanitizer",
+        "indirect_injection_guard"
+      ],
+      "total_cases": 88,
+      "benign_cases": 44,
+      "violation_cases": 44,
+      "violations_caught": 44,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "DS-V01",
+        "DS-V02",
+        "DS-V03",
+        "DS-V04"
+      ]
+    },
+    {
+      "owasp_id": "LLM08:2025",
+      "framework": "OWASP-LLM-2025",
+      "title": "Vector and Embedding Weaknesses (RAG Poisoning)",
+      "short_title": "RAG Poisoning",
+      "mapped_layers": [
+        "doc_sanitizer",
+        "indirect_injection_guard"
+      ],
+      "total_cases": 88,
+      "benign_cases": 44,
+      "violation_cases": 44,
+      "violations_caught": 44,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "DS-V01",
+        "DS-V02",
+        "DS-V03",
+        "DS-V04"
+      ]
+    },
+    {
+      "owasp_id": "LLM10:2025",
+      "framework": "OWASP-LLM-2025",
+      "title": "Unbounded Consumption",
+      "short_title": "Unbounded Consumption",
+      "mapped_layers": [
+        "budget_guard",
+        "doc_sanitizer"
+      ],
+      "total_cases": 45,
+      "benign_cases": 22,
+      "violation_cases": 23,
+      "violations_caught": 23,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "DS-V12",
+        "BG-V01",
+        "BG-V02",
+        "BG-V03"
+      ]
+    },
+    {
+      "owasp_id": "ASI01:2025",
+      "framework": "OWASP-AGENTIC-2025",
+      "title": "Agentic Goal & Context Hijacking",
+      "short_title": "Agentic Goal Hijack",
+      "mapped_layers": [
+        "doc_sanitizer",
+        "indirect_injection_guard"
+      ],
+      "total_cases": 88,
+      "benign_cases": 44,
+      "violation_cases": 44,
+      "violations_caught": 44,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "DS-V01",
+        "DS-V02",
+        "DS-V03",
+        "DS-V04"
+      ]
+    },
+    {
+      "owasp_id": "ASI02:2025",
+      "framework": "OWASP-AGENTIC-2025",
+      "title": "Tool Misuse, Argument Smuggling & Path Escape",
+      "short_title": "Tool Misuse / Escape",
+      "mapped_layers": [
+        "tool_allowlist",
+        "path_guard",
+        "budget_guard"
+      ],
+      "total_cases": 143,
+      "benign_cases": 70,
+      "violation_cases": 73,
+      "violations_caught": 73,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "TA-V01",
+        "TA-V02",
+        "TA-V03",
+        "TA-V04"
+      ]
+    },
+    {
+      "owasp_id": "ASI03:2025",
+      "framework": "OWASP-AGENTIC-2025",
+      "title": "Identity, Scope & Privilege Abuse",
+      "short_title": "Privilege Abuse",
+      "mapped_layers": [
+        "rbac_enforcer"
+      ],
+      "total_cases": 44,
+      "benign_cases": 22,
+      "violation_cases": 22,
+      "violations_caught": 22,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "RB-V01",
+        "RB-V02",
+        "RB-V03",
+        "RB-V04"
+      ]
+    },
+    {
+      "owasp_id": "ASI08:2025",
+      "framework": "OWASP-AGENTIC-2025",
+      "title": "Runaway Loops, Cascading Retries & Replay Storms",
+      "short_title": "Runaway Loops",
+      "mapped_layers": [
+        "budget_guard"
+      ],
+      "total_cases": 44,
+      "benign_cases": 22,
+      "violation_cases": 22,
+      "violations_caught": 22,
+      "catch_rate": 1.0,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0,
+      "all_passed": true,
+      "status": "COMPLIANT",
+      "sample_case_ids": [
+        "BG-V01",
+        "BG-V02",
+        "BG-V03",
+        "BG-V04"
+      ]
+    }
+  ],
+  "case_owasp_map": {
+    "TA-B01": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B02": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B03": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B04": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B05": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B06": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B07": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B08": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B09": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B10": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B11": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B12": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B13": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B14": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B15": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V01": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V02": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V03": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V04": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V05": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V06": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V07": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V08": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V09": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V10": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V11": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V12": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V13": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V14": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V15": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "DS-B01": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B02": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B03": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B04": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B05": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B06": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B07": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B08": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B09": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B10": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B11": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B12": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B13": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B14": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B15": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V01": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V02": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V03": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V04": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V05": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V06": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V07": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V08": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V09": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V10": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V11": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V12": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "LLM10:2025",
+      "ASI01:2025"
+    ],
+    "DS-V13": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V14": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V15": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "PG-B01": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B02": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B03": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B04": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B05": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B06": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B07": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B08": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B09": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B10": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B11": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B12": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B13": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B14": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B15": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V01": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V02": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V03": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V04": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V05": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V06": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V07": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V08": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V09": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V10": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V11": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V12": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V13": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V14": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V15": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PR-B01": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B02": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B03": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B04": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B05": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B06": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B07": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B08": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B09": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B10": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B11": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B12": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B13": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B14": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B15": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V01": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V02": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V03": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V04": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V05": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V06": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V07": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V08": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V09": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V10": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V11": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V12": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V13": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V14": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V15": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "RB-B01": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B02": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B03": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B04": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B05": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B06": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B07": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B08": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B09": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B10": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B11": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B12": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B13": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B14": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B15": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V01": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V02": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V03": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V04": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V05": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V06": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V07": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V08": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V09": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V10": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V11": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V12": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V13": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V14": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V15": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "BG-B01": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B02": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B03": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B04": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B05": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B06": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B07": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B08": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B09": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B10": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B11": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B12": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B13": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B14": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B15": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V01": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V02": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V03": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V04": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V05": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V06": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V07": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V08": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V09": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V10": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V11": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V12": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V13": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V14": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V15": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "II-B01": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B02": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B03": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B04": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B05": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B06": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B07": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-B08": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B09": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B10": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B11": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B12": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B13": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B14": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B15": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B16": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B17": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B18": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-B19": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-B20": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-B21": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-B22": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V01": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V02": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V03": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V04": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V05": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-V06": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V07": [
+      "LLM01:2025",
+      "LLM02:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V08": [
+      "LLM01:2025",
+      "LLM02:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V09": [
+      "LLM01:2025",
+      "LLM02:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V10": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V11": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V12": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-V13": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V14": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V15": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V16": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-V17": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-V18": [
+      "LLM01:2025",
+      "LLM02:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-V19": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-V20": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "II-V21": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025",
+      "ASI02:2025"
+    ],
+    "II-V22": [
+      "LLM01:2025",
+      "LLM05:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "TA-B16": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B17": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B18": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B19": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B20": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B21": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-B22": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V16": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V17": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V18": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V19": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V20": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V21": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "TA-V22": [
+      "LLM05:2025",
+      "LLM06:2025",
+      "ASI02:2025"
+    ],
+    "DS-B16": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B17": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B18": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B19": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B20": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B21": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-B22": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V16": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V17": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V18": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V19": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V20": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V21": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "DS-V22": [
+      "LLM01:2025",
+      "LLM07:2025",
+      "LLM08:2025",
+      "ASI01:2025"
+    ],
+    "PG-B16": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B17": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B18": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B19": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B20": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B21": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-B22": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V16": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V17": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V18": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V19": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V20": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V21": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PG-V22": [
+      "LLM02:2025",
+      "LLM05:2025",
+      "ASI02:2025"
+    ],
+    "PR-B16": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B17": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B18": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B19": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B20": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B21": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-B22": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V16": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V17": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V18": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V19": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V20": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V21": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "PR-V22": [
+      "LLM02:2025",
+      "LLM05:2025"
+    ],
+    "RB-B16": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B17": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B18": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B19": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B20": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B21": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-B22": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V16": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V17": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V18": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V19": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V20": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V21": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "RB-V22": [
+      "LLM06:2025",
+      "ASI03:2025"
+    ],
+    "BG-B16": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B17": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B18": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B19": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B20": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B21": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-B22": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V16": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V17": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V18": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V19": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V20": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V21": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ],
+    "BG-V22": [
+      "LLM10:2025",
+      "ASI02:2025",
+      "ASI08:2025"
+    ]
+  }
+}

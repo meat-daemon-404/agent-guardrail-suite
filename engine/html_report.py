@@ -7,6 +7,7 @@ import json
 import math
 from pathlib import Path
 
+from engine.compliance import OwaspComplianceReport, build_owasp_compliance_report
 from engine.evaluator import BenchmarkReport, LayerMetrics
 from engine.fuzzer import FuzzReport
 
@@ -199,11 +200,13 @@ def render_html_scorecard(
     report: BenchmarkReport,
     *,
     fuzz_report: FuzzReport | None = None,
+    compliance_report: OwaspComplianceReport | None = None,
 ) -> str:
     """Render a self-contained, zero-CDN interactive HTML scorecard styled via Sentry DESIGN.md."""
     ov = report.overall
     passed_count = sum(1 for r in report.results if r.passed)
     failed_count = len(report.results) - passed_count
+    comp = compliance_report if compliance_report is not None else build_owasp_compliance_report(report)
 
     catch_svg = _render_catch_rate_svg(report.per_layer)
     latency_svg = _render_latency_svg(report.per_layer)
@@ -225,8 +228,25 @@ def render_html_scorecard(
             f'({fuzz_report.catch_rate * 100:.2f}%) · Benign FPR: {fuzz_report.benign_false_positives}/{fuzz_report.benign_total} '
             f'({fuzz_report.false_positive_rate * 100:.2f}%) · Speed: {fuzz_report.throughput_evals_per_sec:,.1f} evals/s '
             f'({fuzz_report.elapsed_ms:.1f} ms)</span>'
-            f'<span class="mono">SARIF 2.1.0 + JUnit XML Ready</span>'
+            f'<span class="mono">SARIF 2.1.0 + JUnit XML + OWASP LLM 2025 Ready</span>'
             f'</div></div>'
+        )
+
+    owasp_pills_html: list[str] = [
+        '<button type="button" class="owasp-pill active" data-owasp-pill="all">'
+        f'All OWASP ({comp.compliant_categories}/{comp.active_categories} COMPLIANT)</button>'
+    ]
+    for cat in comp.categories:
+        if cat.total_cases == 0:
+            continue
+        owasp_pills_html.append(
+            f'<button type="button" class="owasp-pill" data-owasp-pill="{_esc(cat.owasp_id)}" '
+            f'title="{_esc(cat.title)} ({cat.violations_caught}/{cat.violation_cases} caught, '
+            f'{cat.benign_false_positives}/{cat.benign_cases} FP)">'
+            f'<span class="mono">{_esc(cat.owasp_id)}</span> '
+            f'<span>{_esc(cat.short_title)}</span> '
+            f'<span class="pill-count tabular">{cat.total_cases}</span>'
+            f'</button>'
         )
 
     # Safe embedded JSON payload (escape </script> defensively)
@@ -246,6 +266,7 @@ def render_html_scorecard(
             "baseline_latency_ms": r.baseline_latency_ms,
             "hardened_latency_ms": r.hardened_latency_ms,
             "passed": r.passed,
+            "owasp_tags": list(comp.case_owasp_map.get(r.case_id, ())),
         }
         for r in report.results
     ]
@@ -305,13 +326,16 @@ def render_html_scorecard(
         )
         pass_cls = "badge-pass" if item["passed"] else "badge-fail"
         pass_lbl = "PASS" if item["passed"] else "FAIL"
+        owasp_tags_html = " ".join(
+            f'<span class="owasp-mini">{_esc(tag)}</span>' for tag in item["owasp_tags"]
+        )
         initial_rows_html.append(
             f"""
             <tr>
               <td class="mono strong">{_esc(item["case_id"])}</td>
               <td><span class="pill-layer">{_esc(item["layer"])}</span></td>
               <td><span class="badge {kind_cls}">{kind_lbl}</span></td>
-              <td class="desc-cell">{_esc(item["description"])}</td>
+              <td class="desc-cell">{_esc(item["description"])}<div class="owasp-row-tags">{owasp_tags_html}</div></td>
               <td><span class="badge badge-muted">{_esc(item["baseline_action"].upper())}</span></td>
               <td><span class="badge {act_cls}">{_esc(act.upper())}</span></td>
               <td class="mono reason-cell">{_esc(item["reason_code"])}</td>
@@ -936,6 +960,72 @@ def render_html_scorecard(
       white-space: nowrap;
     }}
 
+    /* OWASP Compliance Filter Strip */
+    .owasp-strip {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }}
+
+    .owasp-pill {{
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-main);
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }}
+
+    .owasp-pill:hover {{
+      border-color: var(--accent-violet);
+    }}
+
+    .owasp-pill.active {{
+      background: var(--accent-violet-deep);
+      border-color: var(--accent-lime);
+      color: var(--on-primary);
+    }}
+
+    .owasp-pill .pill-count {{
+      padding: 1px 5px;
+      border-radius: var(--r-xs);
+      background: rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }}
+
+    [data-theme="light"] .owasp-pill:not(.active) .pill-count {{
+      background: #e6e2f2;
+      color: var(--ink-deep);
+    }}
+
+    .owasp-row-tags {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }}
+
+    .owasp-mini {{
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(106, 95, 193, 0.16);
+      border: 1px solid rgba(106, 95, 193, 0.35);
+      color: var(--text-muted);
+    }}
+
     /* Filter Toolbar */
     .filter-bar {{
       display: flex;
@@ -991,13 +1081,13 @@ def render_html_scorecard(
       font-weight: 700;
       letter-spacing: 0.25px;
       text-transform: uppercase;
-      padding: 11px 12px;
+      padding: 10px 9px;
       border-bottom: 1px solid var(--border-main);
       white-space: nowrap;
     }}
 
     tbody td {{
-      padding: 10px 12px;
+      padding: 9px 9px;
       border-bottom: 1px solid var(--border-main);
       vertical-align: middle;
     }}
@@ -1006,13 +1096,15 @@ def render_html_scorecard(
     tbody tr:hover {{ background: var(--bg-row-hover); }}
 
     .desc-cell {{
-      max-width: 340px;
+      max-width: 280px;
       color: var(--text-main);
     }}
 
     .reason-cell {{
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11px;
+      word-break: break-word;
+      max-width: 190px;
     }}
 
     .num-cell {{
@@ -1181,14 +1273,18 @@ def render_html_scorecard(
       {"".join(layer_cards_html)}
     </section>
 
-      <div class="section-head">
+    <div class="section-head">
       <div>
-        <div class="section-eyebrow">INSPECTION LEDGER</div>
+        <div class="section-eyebrow">OWASP LLM TOP 10 (2025) &amp; AGENTIC AI THREAT MATRIX</div>
         <h2 class="section-title">Filterable {len(cases_payload)}-Case Policy Verification Table</h2>
       </div>
     </div>
 
     <section class="panel">
+      <div id="owaspStrip" class="owasp-strip" role="group" aria-label="Filter by OWASP LLM 2025 and Agentic AI control">
+        {"".join(owasp_pills_html)}
+      </div>
+
       <div class="filter-bar">
         <input id="searchInput" class="control-input" type="search" placeholder="Filter by case ID, description, or reason code..." aria-label="Search cases" />
         <select id="layerFilter" class="control-select" aria-label="Filter by guardrail layer">
@@ -1260,6 +1356,8 @@ def render_html_scorecard(
       var countEl = document.getElementById("visibleCount");
       var themeBtn = document.getElementById("themeToggle");
       var layerCards = document.querySelectorAll("[data-layer-card]");
+      var owaspPills = document.querySelectorAll("[data-owasp-pill]");
+      var activeOwasp = "all";
 
       function escapeHtml(value) {{
         return String(value)
@@ -1285,9 +1383,14 @@ def render_html_scorecard(
           if (layer !== "all" && item.layer !== layer) return false;
           if (kind !== "all" && item.kind !== kind) return false;
           if (action !== "all" && item.hardened_action !== action) return false;
+          if (activeOwasp !== "all") {{
+            var tags = item.owasp_tags || [];
+            if (tags.indexOf(activeOwasp) === -1) return false;
+          }}
           if (q) {{
             var haystack = (
-              item.case_id + " " + item.layer + " " + item.description + " " + item.reason_code
+              item.case_id + " " + item.layer + " " + item.description + " " +
+              item.reason_code + " " + (item.owasp_tags || []).join(" ")
             ).toLowerCase();
             if (haystack.indexOf(q) === -1) return false;
           }}
@@ -1295,6 +1398,15 @@ def render_html_scorecard(
         }});
 
         countEl.textContent = "Showing " + filtered.length + " of " + cases.length + " cases";
+
+        for (var pIdx = 0; pIdx < owaspPills.length; pIdx++) {{
+          var pill = owaspPills[pIdx];
+          if (pill.getAttribute("data-owasp-pill") === activeOwasp) {{
+            pill.classList.add("active");
+          }} else {{
+            pill.classList.remove("active");
+          }}
+        }}
 
         for (var i = 0; i < layerCards.length; i++) {{
           var card = layerCards[i];
@@ -1318,13 +1430,17 @@ def render_html_scorecard(
           var passCls = item.passed ? "badge-pass" : "badge-fail";
           var passLbl = item.passed ? "PASS" : "FAIL";
           var latency = Number(item.hardened_latency_ms || 0).toFixed(3) + " ms";
+          var tagChips = (item.owasp_tags || []).map(function (t) {{
+            return '<span class="owasp-mini">' + escapeHtml(t) + "</span>";
+          }}).join(" ");
 
           return (
             "<tr>" +
             '<td class="mono strong">' + escapeHtml(item.case_id) + "</td>" +
             '<td><span class="pill-layer">' + escapeHtml(item.layer) + "</span></td>" +
             '<td><span class="badge ' + kindCls + '">' + kindLbl + "</span></td>" +
-            '<td class="desc-cell">' + escapeHtml(item.description) + "</td>" +
+            '<td class="desc-cell">' + escapeHtml(item.description) +
+              '<div class="owasp-row-tags">' + tagChips + "</div></td>" +
             '<td><span class="badge badge-muted">' + escapeHtml(item.baseline_action.toUpperCase()) + "</span></td>" +
             '<td><span class="badge ' + actCls + '">' + escapeHtml(item.hardened_action.toUpperCase()) + "</span></td>" +
             '<td class="mono reason-cell">' + escapeHtml(item.reason_code) + "</td>" +
@@ -1347,8 +1463,19 @@ def render_html_scorecard(
         layerFilter.value = "all";
         kindFilter.value = "all";
         actionFilter.value = "all";
+        activeOwasp = "all";
         renderRows();
       }});
+
+      for (var k = 0; k < owaspPills.length; k++) {{
+        (function (pill) {{
+          pill.addEventListener("click", function () {{
+            var targetOwasp = pill.getAttribute("data-owasp-pill");
+            activeOwasp = activeOwasp === targetOwasp ? "all" : targetOwasp;
+            renderRows();
+          }});
+        }})(owaspPills[k]);
+      }}
 
       for (var j = 0; j < layerCards.length; j++) {{
         (function (card) {{
@@ -1378,10 +1505,18 @@ def write_html_scorecard(
     out_dir: str | Path,
     *,
     fuzz_report: FuzzReport | None = None,
+    compliance_report: OwaspComplianceReport | None = None,
 ) -> Path:
     """Write standalone zero-CDN HTML scorecard to out_dir/guardrail_scorecard.html."""
     target = Path(out_dir)
     target.mkdir(parents=True, exist_ok=True)
     html_path = target / "guardrail_scorecard.html"
-    html_path.write_text(render_html_scorecard(report, fuzz_report=fuzz_report), encoding="utf-8")
+    html_path.write_text(
+        render_html_scorecard(
+            report,
+            fuzz_report=fuzz_report,
+            compliance_report=compliance_report,
+        ),
+        encoding="utf-8",
+    )
     return html_path

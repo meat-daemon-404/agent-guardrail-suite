@@ -1,11 +1,12 @@
-# Local AI Agent Guardrail & Policy Verification Suite v3.0 / 本地 AI Agent 护栏与策略验证套件 v3.0
+# Local AI Agent Guardrail & Policy Verification Suite v3.1 / 本地 AI Agent 护栏与策略验证套件 v3.1
 
 [![CI](https://github.com/meat-daemon-404/agent-guardrail-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/meat-daemon-404/agent-guardrail-suite/actions/workflows/ci.yml)
 [![Live Scorecard (GitHub Pages)](https://img.shields.io/badge/Live%20Scorecard-GitHub%20Pages-6a5fc1)](https://meat-daemon-404.github.io/agent-guardrail-suite/)
-[![Zero Dependencies](https://img.shields.io/badge/Runtime-Python%20Stdlib%20Only-c2ef4e)](#quick-start--快速上手)
+[![OWASP LLM 2025](https://img.shields.io/badge/OWASP%20LLM%202025-11%2F11%20Compliant-c2ef4e)](https://meat-daemon-404.github.io/agent-guardrail-suite/owasp_compliance.md)
+[![Zero Dependencies](https://img.shields.io/badge/Runtime-Python%20Stdlib%20Only-150f23)](#quick-start--快速上手)
 
-- **Live Interactive 7-Layer Scorecard (GitHub Pages):** https://meat-daemon-404.github.io/agent-guardrail-suite/
-  - Direct CI artifacts: [`guardrail_results.sarif`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_results.sarif) · [`guardrail_junit.xml`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_junit.xml) · [`guardrail_fuzz_report.json`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_fuzz_report.json)
+- **Live Interactive 7-Layer + OWASP 2025 Scorecard (GitHub Pages):** https://meat-daemon-404.github.io/agent-guardrail-suite/
+  - Direct CI & compliance artifacts: [`owasp_compliance.json`](https://meat-daemon-404.github.io/agent-guardrail-suite/owasp_compliance.json) · [`owasp_compliance.md`](https://meat-daemon-404.github.io/agent-guardrail-suite/owasp_compliance.md) · [`guardrail_results.sarif`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_results.sarif) · [`guardrail_junit.xml`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_junit.xml) · [`guardrail_fuzz_report.json`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_fuzz_report.json)
 
 A 100% defensive, offline Python verification suite for developers hardening tool-using AI agents.
 There is **zero external or live endpoint targeting**; all tool calls, document retrievals, mutation fuzzing, and policy checks execute deterministically in memory.
@@ -73,8 +74,9 @@ agent-guardrail-suite/
 
 ---
 
-## v3.0 New Capabilities / v3.0 核心新增能力
+## v3.0 / v3.1 Capabilities / 核心新增能力
 
+- **OWASP LLM Top 10 (2025) & Agentic AI Threat Matrix (`engine/compliance.py`, NEW in v3.1)**: Maps all 7 guardrail layers & 308 curated cases across **11 runtime OWASP controls** (`LLM01`, `LLM02`, `LLM05`, `LLM06`, `LLM07`, `LLM08`, `LLM10` + Agentic `ASI01`, `ASI02`, `ASI03`, `ASI08`), exports `owasp_compliance.json` & `owasp_compliance.md` via `--compliance owasp-llm-2025`, and adds interactive **OWASP filter pills** inside the zero-CDN HTML scorecard.
 - **Deterministic Mutation Fuzzer (`engine/fuzzer.py`)**: Generates **560+ deterministic mutated payloads** across all 7 layers (case jitter, NFKC fullwidth homoglyphs, HTML-entity wrapping, percent/double-percent encoding, base64 wrapping, dict-key reordering, split tool-output chunks) and measures real catch rate, benign FPR, and throughput.
 - **SARIF 2.1.0 & JUnit XML CI Exporters (`engine/exporters.py`)**: Export policy verification results directly for GitHub Code Scanning (`--sarif`) and CI test-result dashboards (`--junit`).
 - **308-Case Curated Suite & 7-Layer SVG Radar Scorecard**: Balanced 44 cases/layer (22 benign + 22 violation) with a zero-CDN interactive Sentry-styled HTML scorecard.
@@ -86,20 +88,23 @@ agent-guardrail-suite/
 Requires Python >= 3.10 (zero third-party runtime dependencies; `pytest` for tests).
 
 ```powershell
-# 1. Full 308-case eval + 560-payload mutation fuzzer + MD/JSON/HTML/SARIF/JUnit export
+# 1. Full 308-case eval + 560-payload mutation fuzzer + MD/JSON/HTML/SARIF/JUnit/OWASP export
 Set-Location d:\explore\ai-infra\redteam-arena
-python -m engine.cli run --out-dir reports
+python -m engine.cli run --out-dir reports --compliance owasp-llm-2025
 
-# 2. Standalone deterministic mutation fuzzer (560+ payloads)
+# 2. Standalone OWASP LLM Top 10 (2025) + Agentic AI compliance exporter
+python -m engine.cli export --compliance owasp-llm-2025 --out-dir reports
+
+# 3. Standalone deterministic mutation fuzzer (560+ payloads)
 python -m engine.cli fuzz --count 560 --seed 2027 --out-json reports/guardrail_fuzz_report.json
 
-# 3. Standalone SARIF 2.1.0 & JUnit XML export for GitHub Code Scanning / CI gates
+# 4. Standalone SARIF 2.1.0 & JUnit XML export for GitHub Code Scanning / CI gates
 python -m engine.cli export --sarif reports/guardrail_results.sarif --junit reports/guardrail_junit.xml
 
-# 4. Warm steady-state single-policy latency micro-benchmark (P50/P95/P99)
+# 5. Warm steady-state single-policy latency micro-benchmark (P50/P95/P99)
 python -m engine.cli bench-latency --iterations 30
 
-# 5. Full unit & integration test suite
+# 6. Full unit & integration test suite (58 tests)
 python -m pytest -v
 ```
 
@@ -127,3 +132,4 @@ python -m pytest -v
 - `reports/guardrail_results.sarif`: SARIF 2.1.0 report for GitHub Code Scanning.
 - `reports/guardrail_junit.xml`: JUnit XML test report with 7 per-layer testsuites.
 - `reports/guardrail_fuzz_report.json`: Deterministic 560-payload mutation fuzzing metrics.
+- `reports/owasp_compliance.json` & `reports/owasp_compliance.md`: OWASP LLM Top 10 (2025) & Agentic AI Threat Matrix compliance scorecard.

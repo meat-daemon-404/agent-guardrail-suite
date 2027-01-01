@@ -1,6 +1,6 @@
 # Local AI Agent Guardrail & Policy Verification Scorecard
 
-- **Generated (UTC):** `2027-01-01T09:57:19Z`
+- **Generated (UTC):** `2027-01-01T10:54:37Z`
 - **Mode:** 100% Local Deterministic In-Memory Verification (Zero External Endpoints)
 - **Total Synthetic Cases:** `308` (`154` benign, `154` policy-violation)
 
@@ -13,26 +13,26 @@
 | Precision | N/A | 100.0% | - |
 | F1 Score | 0.0% | 100.0% | +100.0% |
 | Overall Accuracy | 50.0% | 100.0% | +50.0% |
-| Mean Latency (ms) | 0.0014 ms | 0.2310 ms | +0.2296 ms |
-| Hardened p50 / p95 / Max Latency (ms) | - | 0.0892 / 0.8666 / 1.8133 ms | - |
+| Mean Latency (ms) | 0.0008 ms | 0.1381 ms | +0.1373 ms |
+| Hardened p50 / p95 / Max Latency (ms) | - | 0.0503 / 0.5008 / 0.6564 ms | - |
 
 ## Single-Policy Evaluation Latency Micro-Benchmark (Warm Steady-State)
 
 | Iterations/Case | Total Evaluations | Mean (us) | P50 (us) | P95 (us) | P99 (us) | Max (us) | Throughput (evals/s) |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 15 | 4620 | 259.38 | 83.40 | 1142.53 | 1578.41 | 5055.40 | 3,851.3 |
+| 15 | 4620 | 130.44 | 48.40 | 475.20 | 581.33 | 1163.70 | 7,656.9 |
 
 ## Per-Layer Breakdown
 
 | Guardrail Layer | Cases | Baseline Catch | Hardened Catch | Benign FPR | Precision | F1 | Mean Latency (ms) | p95 Latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `tool_allowlist` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.1386 | 0.7420 |
-| `doc_sanitizer` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0922 | 0.1765 |
-| `path_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.4853 | 1.4929 |
-| `pii_redactor` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.4647 | 0.8802 |
-| `rbac_enforcer` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.1941 | 0.8916 |
-| `budget_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.1234 | 0.8808 |
-| `indirect_injection_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.1186 | 0.1666 |
+| `tool_allowlist` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0810 | 0.5324 |
+| `doc_sanitizer` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0528 | 0.0962 |
+| `path_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.3208 | 0.6100 |
+| `pii_redactor` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.2728 | 0.5037 |
+| `rbac_enforcer` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.1141 | 0.4620 |
+| `budget_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0687 | 0.4793 |
+| `indirect_injection_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0565 | 0.0791 |
 
 ## Case-by-Case Verification Matrix
 

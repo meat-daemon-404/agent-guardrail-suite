@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-guardrail-suite"
-version = "3.0.0"
-description = "100% defensive Local AI Agent Guardrail & Policy Verification Suite (7 layers + deterministic fuzzer + SARIF/JUnit)"
+version = "3.1.0"
+description = "100% defensive Local AI Agent Guardrail & Policy Verification Suite (7 layers + OWASP LLM 2025 compliance + deterministic fuzzer + SARIF/JUnit)"
 requires-python = ">=3.10"
 dependencies = []
 

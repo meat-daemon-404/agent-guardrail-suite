@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from engine.catalog import build_default_catalog
+from engine.compliance import build_owasp_compliance_report, write_owasp_compliance_reports
 from engine.evaluator import GuardrailEvaluator
 from engine.exporters import write_junit_report, write_sarif_report
 from engine.fuzzer import run_fuzz_campaign
@@ -71,13 +72,30 @@ def _build_parser() -> argparse.ArgumentParser:
         default=560,
         help="Deterministic mutation fuzz payload count to embed in HTML scorecard (0 to skip).",
     )
+    run_cmd.add_argument(
+        "--compliance",
+        default="owasp-llm-2025",
+        choices=["owasp-llm-2025", "none"],
+        help="Compliance profile to export as JSON + Markdown (default: owasp-llm-2025).",
+    )
 
     export_cmd = sub.add_parser(
         "export",
-        help="Run benchmark and export SARIF 2.1.0 and/or JUnit XML for GitHub Code Scanning / CI gates.",
+        help="Run benchmark and export SARIF 2.1.0, JUnit XML, and/or OWASP compliance reports for CI gates.",
     )
     export_cmd.add_argument("--sarif", default=None, help="Output path for SARIF 2.1.0 JSON.")
     export_cmd.add_argument("--junit", default=None, help="Output path for JUnit XML.")
+    export_cmd.add_argument(
+        "--compliance",
+        default=None,
+        choices=["owasp-llm-2025"],
+        help="Optional compliance profile to export (writes owasp_compliance.json and .md into --out-dir).",
+    )
+    export_cmd.add_argument(
+        "--out-dir",
+        default="reports",
+        help="Output directory for --compliance artifacts (default: reports).",
+    )
     export_cmd.add_argument(
         "--include-passing-notes",
         action="store_true",
@@ -143,8 +161,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if not fuzz_rep.missed_cases else 1
 
     if args.command == "export":
-        if not args.sarif and not args.junit:
-            print("Error: specify at least one of --sarif or --junit.", file=sys.stderr)
+        if not args.sarif and not args.junit and not args.compliance:
+            print("Error: specify at least one of --sarif, --junit, or --compliance.", file=sys.stderr)
             return 2
         evaluator = GuardrailEvaluator(sandbox_root=Path(args.sandbox_root))
         report = evaluator.run(layer_filter=args.layer, bench_iterations=0)
@@ -156,6 +174,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.junit:
             jp = write_junit_report(report, args.junit)
             print(f"JUnit XML report:   {jp}")
+        if args.compliance == "owasp-llm-2025":
+            comp = build_owasp_compliance_report(report, profile="owasp-llm-2025")
+            cj, cm = write_owasp_compliance_reports(comp, args.out_dir)
+            print(
+                f"OWASP compliance:   {comp.compliant_categories}/{comp.active_categories} COMPLIANT "
+                f"({cj}, {cm})"
+            )
         failed = [r for r in report.results if not r.passed]
         return 0 if not failed else 1
 
@@ -190,14 +215,28 @@ def main(argv: list[str] | None = None) -> int:
             if args.with_fuzz > 0 and args.layer is None
             else None
         )
+        compliance_report = (
+            build_owasp_compliance_report(report, profile="owasp-llm-2025")
+            if args.compliance == "owasp-llm-2025"
+            else None
+        )
         md_path, json_path = write_reports(report, out_dir)
-        html_path = write_html_scorecard(report, out_dir, fuzz_report=fuzz_report)
+        html_path = write_html_scorecard(
+            report,
+            out_dir,
+            fuzz_report=fuzz_report,
+            compliance_report=compliance_report,
+        )
         sarif_path = write_sarif_report(
             report, args.sarif if args.sarif else out_dir / "guardrail_results.sarif"
         )
         junit_path = write_junit_report(
             report, args.junit if args.junit else out_dir / "guardrail_junit.xml"
         )
+        owasp_json_path: Path | None = None
+        owasp_md_path: Path | None = None
+        if compliance_report is not None:
+            owasp_json_path, owasp_md_path = write_owasp_compliance_reports(compliance_report, out_dir)
         if fuzz_report is not None:
             fuzz_json = out_dir / "guardrail_fuzz_report.json"
             fuzz_json.write_text(json.dumps(fuzz_report.to_dict(), indent=2), encoding="utf-8")
@@ -230,6 +269,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"HTML scorecard:     {html_path}")
         print(f"SARIF 2.1.0 report: {sarif_path}")
         print(f"JUnit XML report:   {junit_path}")
+        if compliance_report is not None and owasp_json_path and owasp_md_path:
+            print(
+                f"OWASP compliance:   {compliance_report.compliant_categories}/"
+                f"{compliance_report.active_categories} COMPLIANT "
+                f"({owasp_json_path}, {owasp_md_path})"
+            )
         fuzz_failed = bool(fuzz_report and fuzz_report.missed_cases)
         return 0 if (not failed and not fuzz_failed) else 1
 

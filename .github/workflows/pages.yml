@@ -29,8 +29,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate fresh 308-case scorecard, 560-payload fuzz report, SARIF & JUnit
-        run: python -m engine.cli run --out-dir reports --bench-iterations 15 --with-fuzz 560
+      - name: Generate fresh 308-case scorecard, 560-payload fuzz report, SARIF, JUnit & OWASP compliance
+        run: python -m engine.cli run --out-dir reports --bench-iterations 15 --with-fuzz 560 --compliance owasp-llm-2025
 
       - name: Assemble static Pages site
         run: |
@@ -42,6 +42,8 @@ jobs:
           cp reports/guardrail_results.sarif _site/guardrail_results.sarif
           cp reports/guardrail_junit.xml _site/guardrail_junit.xml
           cp reports/guardrail_fuzz_report.json _site/guardrail_fuzz_report.json
+          cp reports/owasp_compliance.json _site/owasp_compliance.json
+          cp reports/owasp_compliance.md _site/owasp_compliance.md
           touch _site/.nojekyll
 
       - name: Verify zero external CDN links in index.html

@@ -1,6 +1,16 @@
 """Defensive Evaluation & Regression Harness for Local AI Agent Guardrails."""
 
 from engine.catalog import EvaluationCase, build_default_catalog
+from engine.compliance import (
+    OWASP_LLM_2025_SPECS,
+    OwaspCategoryCoverage,
+    OwaspComplianceReport,
+    OwaspControlSpec,
+    build_owasp_compliance_report,
+    owasp_tags_for_case,
+    render_owasp_markdown,
+    write_owasp_compliance_reports,
+)
 from engine.evaluator import (
     BenchmarkReport,
     CaseResult,
@@ -43,17 +53,25 @@ __all__ = [
     "IndirectInjectionGuard",
     "LatencyBenchResult",
     "LayerMetrics",
+    "OWASP_LLM_2025_SPECS",
+    "OwaspCategoryCoverage",
+    "OwaspComplianceReport",
+    "OwaspControlSpec",
     "SessionBudgetState",
     "build_default_catalog",
     "build_junit_xml",
+    "build_owasp_compliance_report",
     "build_sarif_dict",
     "compute_call_fingerprint",
     "default_budget_config",
     "generate_mutated_corpus",
+    "owasp_tags_for_case",
     "render_html_scorecard",
+    "render_owasp_markdown",
     "run_fuzz_campaign",
     "write_html_scorecard",
     "write_junit_report",
+    "write_owasp_compliance_reports",
     "write_reports",
     "write_sarif_report",
 ]
