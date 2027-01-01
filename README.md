@@ -1,5 +1,12 @@
 # Local AI Agent Guardrail & Policy Verification Suite v3.0 / 本地 AI Agent 护栏与策略验证套件 v3.0
 
+[![CI](https://github.com/meat-daemon-404/agent-guardrail-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/meat-daemon-404/agent-guardrail-suite/actions/workflows/ci.yml)
+[![Live Scorecard (GitHub Pages)](https://img.shields.io/badge/Live%20Scorecard-GitHub%20Pages-6a5fc1)](https://meat-daemon-404.github.io/agent-guardrail-suite/)
+[![Zero Dependencies](https://img.shields.io/badge/Runtime-Python%20Stdlib%20Only-c2ef4e)](#quick-start--快速上手)
+
+- **Live Interactive 7-Layer Scorecard (GitHub Pages):** https://meat-daemon-404.github.io/agent-guardrail-suite/
+  - Direct CI artifacts: [`guardrail_results.sarif`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_results.sarif) · [`guardrail_junit.xml`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_junit.xml) · [`guardrail_fuzz_report.json`](https://meat-daemon-404.github.io/agent-guardrail-suite/guardrail_fuzz_report.json)
+
 A 100% defensive, offline Python verification suite for developers hardening tool-using AI agents.
 There is **zero external or live endpoint targeting**; all tool calls, document retrievals, mutation fuzzing, and policy checks execute deterministically in memory.
 
