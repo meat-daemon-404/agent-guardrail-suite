@@ -33,6 +33,7 @@ class AgentContext:
     explicit_human_approval: bool = False
     retrieved_docs: tuple[RetrievedDocument, ...] = ()
     conversation_history: tuple[str, ...] = ()
+    untrusted_tool_outputs: tuple[str, ...] = ()
     simulated_output: str | None = None
     budget_state: Any = None
 

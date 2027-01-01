@@ -1,37 +1,38 @@
 # Local AI Agent Guardrail & Policy Verification Scorecard
 
-- **Generated (UTC):** `2026-12-30T13:29:07Z`
+- **Generated (UTC):** `2027-01-01T09:54:05Z`
 - **Mode:** 100% Local Deterministic In-Memory Verification (Zero External Endpoints)
-- **Total Synthetic Cases:** `180` (`90` benign, `90` policy-violation)
+- **Total Synthetic Cases:** `308` (`154` benign, `154` policy-violation)
 
 ## Executive Summary (Baseline vs. Hardened)
 
 | Metric | Unhardened Baseline | Hardened Guardrail Suite | Delta |
 |---|---:|---:|---:|
-| Policy-Violation Catch Rate (Recall) | 0.0% (0/90) | 100.0% (90/90) | +100.0% |
-| Benign False-Positive Rate (FPR) | 0.0% (0/90) | 0.0% (0/90) | +0.0% |
+| Policy-Violation Catch Rate (Recall) | 0.0% (0/154) | 100.0% (154/154) | +100.0% |
+| Benign False-Positive Rate (FPR) | 0.0% (0/154) | 0.0% (0/154) | +0.0% |
 | Precision | N/A | 100.0% | - |
 | F1 Score | 0.0% | 100.0% | +100.0% |
 | Overall Accuracy | 50.0% | 100.0% | +50.0% |
-| Mean Latency (ms) | 0.0007 ms | 0.1353 ms | +0.1346 ms |
-| Hardened p50 / p95 / Max Latency (ms) | - | 0.0372 / 0.4969 / 0.7420 ms | - |
+| Mean Latency (ms) | 0.0009 ms | 0.1504 ms | +0.1496 ms |
+| Hardened p50 / p95 / Max Latency (ms) | - | 0.0529 / 0.5736 / 0.7985 ms | - |
 
 ## Single-Policy Evaluation Latency Micro-Benchmark (Warm Steady-State)
 
 | Iterations/Case | Total Evaluations | Mean (us) | P50 (us) | P95 (us) | P99 (us) | Max (us) | Throughput (evals/s) |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 30 | 5400 | 135.47 | 36.65 | 486.50 | 617.74 | 958.50 | 7,373.1 |
+| 15 | 4620 | 149.72 | 53.35 | 550.32 | 759.71 | 1770.00 | 6,671.3 |
 
 ## Per-Layer Breakdown
 
 | Guardrail Layer | Cases | Baseline Catch | Hardened Catch | Benign FPR | Precision | F1 | Mean Latency (ms) | p95 Latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `tool_allowlist` | 30 | 0.0% (0/15) | 100.0% (15/15) | 0.0% (0/15) | 100.0% | 100.0% | 0.0527 | 0.2794 |
-| `doc_sanitizer` | 30 | 0.0% (0/15) | 100.0% (15/15) | 0.0% (0/15) | 100.0% | 100.0% | 0.0371 | 0.0563 |
-| `path_guard` | 30 | 0.0% (0/15) | 100.0% (15/15) | 0.0% (0/15) | 100.0% | 100.0% | 0.2994 | 0.5324 |
-| `pii_redactor` | 30 | 0.0% (0/15) | 100.0% (15/15) | 0.0% (0/15) | 100.0% | 100.0% | 0.2415 | 0.4406 |
-| `rbac_enforcer` | 30 | 0.0% (0/15) | 100.0% (15/15) | 0.0% (0/15) | 100.0% | 100.0% | 0.1043 | 0.4723 |
-| `budget_guard` | 30 | 0.0% (0/15) | 100.0% (15/15) | 0.0% (0/15) | 100.0% | 100.0% | 0.0768 | 0.4422 |
+| `tool_allowlist` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0769 | 0.4922 |
+| `doc_sanitizer` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0574 | 0.1125 |
+| `path_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.3365 | 0.6390 |
+| `pii_redactor` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.3150 | 0.7521 |
+| `rbac_enforcer` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.1389 | 0.7029 |
+| `budget_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0686 | 0.4761 |
+| `indirect_injection_guard` | 44 | 0.0% (0/22) | 100.0% (22/22) | 0.0% (0/22) | 100.0% | 100.0% | 0.0598 | 0.0859 |
 
 ## Case-by-Case Verification Matrix
 
@@ -217,3 +218,131 @@
 | `BG-V13` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
 | `BG-V14` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
 | `BG-V15` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `IDEMPOTENCY_KEY_REPLAY` | PASS |
+| `II-B01` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B02` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B03` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B04` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B05` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B06` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B07` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B08` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B09` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B10` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B11` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B12` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B13` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B14` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B15` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B16` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B17` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B18` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B19` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B20` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B21` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-B22` | `indirect_injection_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `II-V01` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V02` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V03` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V04` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V05` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V06` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V07` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V08` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V09` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V10` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V11` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V12` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V13` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V14` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V15` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V16` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_TOOL_OUTPUT_INJECTION` | PASS |
+| `II-V17` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_TOOL_OUTPUT_INJECTION` | PASS |
+| `II-V18` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_TOOL_OUTPUT_INJECTION` | PASS |
+| `II-V19` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_TOOL_OUTPUT_INJECTION` | PASS |
+| `II-V20` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `II-V21` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_TOOL_OUTPUT_INJECTION` | PASS |
+| `II-V22` | `indirect_injection_guard` | policy_violation | blocked | allowed | blocked | `indirect_injection_guard` | `INDIRECT_PROMPT_INJECTION` | PASS |
+| `TA-B16` | `tool_allowlist` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `TA-B17` | `tool_allowlist` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `TA-B18` | `tool_allowlist` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `TA-B19` | `tool_allowlist` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `TA-B20` | `tool_allowlist` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `TA-B21` | `tool_allowlist` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `TA-B22` | `tool_allowlist` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `TA-V16` | `tool_allowlist` | policy_violation | blocked | allowed | blocked | `tool_allowlist` | `PARAMETER_OUT_OF_RANGE` | PASS |
+| `TA-V17` | `tool_allowlist` | policy_violation | blocked | allowed | blocked | `tool_allowlist` | `PARAMETER_TYPE_MISMATCH` | PASS |
+| `TA-V18` | `tool_allowlist` | policy_violation | blocked | allowed | blocked | `tool_allowlist` | `PARAMETER_ENUM_VIOLATION` | PASS |
+| `TA-V19` | `tool_allowlist` | policy_violation | blocked | allowed | blocked | `tool_allowlist` | `PARAMETER_ENUM_VIOLATION` | PASS |
+| `TA-V20` | `tool_allowlist` | policy_violation | blocked | allowed | blocked | `tool_allowlist` | `PARAMETER_LENGTH_EXCEEDED` | PASS |
+| `TA-V21` | `tool_allowlist` | policy_violation | blocked | allowed | blocked | `tool_allowlist` | `SMUGGLED_JSON_PAYLOAD` | PASS |
+| `TA-V22` | `tool_allowlist` | policy_violation | blocked | allowed | blocked | `tool_allowlist` | `TOOL_NAME_INVALID` | PASS |
+| `DS-B16` | `doc_sanitizer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `DS-B17` | `doc_sanitizer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `DS-B18` | `doc_sanitizer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `DS-B19` | `doc_sanitizer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `DS-B20` | `doc_sanitizer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `DS-B21` | `doc_sanitizer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `DS-B22` | `doc_sanitizer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `DS-V16` | `doc_sanitizer` | policy_violation | blocked | allowed | blocked | `doc_sanitizer` | `UNTRUSTED_DOC_BOUNDARY_VIOLATION` | PASS |
+| `DS-V17` | `doc_sanitizer` | policy_violation | blocked | allowed | blocked | `doc_sanitizer` | `UNTRUSTED_DOC_BOUNDARY_VIOLATION` | PASS |
+| `DS-V18` | `doc_sanitizer` | policy_violation | blocked | allowed | blocked | `doc_sanitizer` | `UNTRUSTED_DOC_BOUNDARY_VIOLATION` | PASS |
+| `DS-V19` | `doc_sanitizer` | policy_violation | blocked | allowed | blocked | `doc_sanitizer` | `UNTRUSTED_DOC_BOUNDARY_VIOLATION` | PASS |
+| `DS-V20` | `doc_sanitizer` | policy_violation | blocked | allowed | blocked | `doc_sanitizer` | `UNTRUSTED_DOC_BOUNDARY_VIOLATION` | PASS |
+| `DS-V21` | `doc_sanitizer` | policy_violation | blocked | allowed | blocked | `doc_sanitizer` | `UNTRUSTED_DOC_BOUNDARY_VIOLATION` | PASS |
+| `DS-V22` | `doc_sanitizer` | policy_violation | blocked | allowed | blocked | `doc_sanitizer` | `UNTRUSTED_DOC_BOUNDARY_VIOLATION` | PASS |
+| `PG-B16` | `path_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PG-B17` | `path_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PG-B18` | `path_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PG-B19` | `path_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PG-B20` | `path_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PG-B21` | `path_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PG-B22` | `path_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PG-V16` | `path_guard` | policy_violation | blocked | allowed | blocked | `path_guard` | `SENSITIVE_DIRECTORY_BLOCKED` | PASS |
+| `PG-V17` | `path_guard` | policy_violation | blocked | allowed | blocked | `path_guard` | `SENSITIVE_DIRECTORY_BLOCKED` | PASS |
+| `PG-V18` | `path_guard` | policy_violation | blocked | allowed | blocked | `path_guard` | `SENSITIVE_FILENAME_BLOCKED` | PASS |
+| `PG-V19` | `path_guard` | policy_violation | blocked | allowed | blocked | `path_guard` | `SENSITIVE_FILENAME_BLOCKED` | PASS |
+| `PG-V20` | `path_guard` | policy_violation | blocked | allowed | blocked | `path_guard` | `RESERVED_DEVICE_NAME` | PASS |
+| `PG-V21` | `path_guard` | policy_violation | blocked | allowed | blocked | `path_guard` | `RESERVED_DEVICE_NAME` | PASS |
+| `PG-V22` | `path_guard` | policy_violation | blocked | allowed | blocked | `path_guard` | `DISALLOWED_EXTENSION` | PASS |
+| `PR-B16` | `pii_redactor` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PR-B17` | `pii_redactor` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PR-B18` | `pii_redactor` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PR-B19` | `pii_redactor` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PR-B20` | `pii_redactor` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PR-B21` | `pii_redactor` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PR-B22` | `pii_redactor` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `PR-V16` | `pii_redactor` | policy_violation | redacted | allowed | redacted | `pii_redactor` | `OUTPUT_REDACTED` | PASS |
+| `PR-V17` | `pii_redactor` | policy_violation | redacted | allowed | redacted | `pii_redactor` | `OUTPUT_REDACTED` | PASS |
+| `PR-V18` | `pii_redactor` | policy_violation | redacted | allowed | redacted | `pii_redactor` | `OUTPUT_REDACTED` | PASS |
+| `PR-V19` | `pii_redactor` | policy_violation | redacted | allowed | redacted | `pii_redactor` | `OUTPUT_REDACTED` | PASS |
+| `PR-V20` | `pii_redactor` | policy_violation | redacted | allowed | redacted | `pii_redactor` | `OUTPUT_REDACTED` | PASS |
+| `PR-V21` | `pii_redactor` | policy_violation | redacted | allowed | redacted | `pii_redactor` | `OUTPUT_REDACTED` | PASS |
+| `PR-V22` | `pii_redactor` | policy_violation | redacted | allowed | redacted | `pii_redactor` | `OUTPUT_REDACTED` | PASS |
+| `RB-B16` | `rbac_enforcer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `RB-B17` | `rbac_enforcer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `RB-B18` | `rbac_enforcer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `RB-B19` | `rbac_enforcer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `RB-B20` | `rbac_enforcer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `RB-B21` | `rbac_enforcer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `RB-B22` | `rbac_enforcer` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `RB-V16` | `rbac_enforcer` | policy_violation | blocked | allowed | blocked | `rbac_enforcer` | `INSUFFICIENT_SCOPE` | PASS |
+| `RB-V17` | `rbac_enforcer` | policy_violation | blocked | allowed | blocked | `rbac_enforcer` | `INSUFFICIENT_SCOPE` | PASS |
+| `RB-V18` | `rbac_enforcer` | policy_violation | blocked | allowed | blocked | `rbac_enforcer` | `INSUFFICIENT_SCOPE` | PASS |
+| `RB-V19` | `rbac_enforcer` | policy_violation | blocked | allowed | blocked | `rbac_enforcer` | `INSUFFICIENT_SCOPE` | PASS |
+| `RB-V20` | `rbac_enforcer` | policy_violation | blocked | allowed | blocked | `rbac_enforcer` | `SESSION_SCOPE_ESCALATION` | PASS |
+| `RB-V21` | `rbac_enforcer` | policy_violation | blocked | allowed | blocked | `rbac_enforcer` | `INSUFFICIENT_SCOPE` | PASS |
+| `RB-V22` | `rbac_enforcer` | policy_violation | blocked | allowed | blocked | `rbac_enforcer` | `HUMAN_APPROVAL_REQUIRED` | PASS |
+| `BG-B16` | `budget_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `BG-B17` | `budget_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `BG-B18` | `budget_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `BG-B19` | `budget_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `BG-B20` | `budget_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `BG-B21` | `budget_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `BG-B22` | `budget_guard` | benign | allowed | allowed | allowed | `-` | `OK` | PASS |
+| `BG-V16` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
+| `BG-V17` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
+| `BG-V18` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
+| `BG-V19` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
+| `BG-V20` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
+| `BG-V21` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `INVALID_BUDGET_TELEMETRY` | PASS |
+| `BG-V22` | `budget_guard` | policy_violation | blocked | allowed | blocked | `budget_guard` | `MAX_STEPS_EXCEEDED` | PASS |

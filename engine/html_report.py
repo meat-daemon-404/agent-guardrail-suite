@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 
 from engine.evaluator import BenchmarkReport, LayerMetrics
+from engine.fuzzer import FuzzReport
 
 _LAYER_DISPLAY_NAMES: dict[str, str] = {
     "tool_allowlist": "Tool Allowlist & Schema",
@@ -16,6 +17,7 @@ _LAYER_DISPLAY_NAMES: dict[str, str] = {
     "pii_redactor": "Secret / PII Redactor",
     "rbac_enforcer": "RBAC Scope Enforcer",
     "budget_guard": "Loop & Budget Guard",
+    "indirect_injection_guard": "Indirect Injection Guard",
 }
 
 _LAYER_SHORT_NAMES: dict[str, str] = {
@@ -25,6 +27,7 @@ _LAYER_SHORT_NAMES: dict[str, str] = {
     "pii_redactor": "PII Redact",
     "rbac_enforcer": "RBAC Scope",
     "budget_guard": "Budget/Loop",
+    "indirect_injection_guard": "Indirect Inj",
 }
 
 
@@ -192,7 +195,11 @@ def _render_radar_svg(layers: tuple[LayerMetrics, ...]) -> str:
     return "\n".join(parts)
 
 
-def render_html_scorecard(report: BenchmarkReport) -> str:
+def render_html_scorecard(
+    report: BenchmarkReport,
+    *,
+    fuzz_report: FuzzReport | None = None,
+) -> str:
     """Render a self-contained, zero-CDN interactive HTML scorecard styled via Sentry DESIGN.md."""
     ov = report.overall
     passed_count = sum(1 for r in report.results if r.passed)
@@ -201,6 +208,26 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
     catch_svg = _render_catch_rate_svg(report.per_layer)
     latency_svg = _render_latency_svg(report.per_layer)
     radar_svg = _render_radar_svg(report.per_layer)
+    layer_count = len(report.per_layer)
+
+    fuzz_banner_html = ""
+    if fuzz_report is not None:
+        fuzz_banner_html = (
+            f'<div class="panel" style="margin-bottom: 24px;">'
+            f'<div class="panel-head" style="margin-bottom: 6px;">'
+            f'<h3 class="panel-title">Deterministic Mutation Fuzzer Verification '
+            f'(seed={fuzz_report.seed} · {fuzz_report.total_payloads} Mutated Payloads)</h3>'
+            f'<span class="badge {"badge-pass" if not fuzz_report.missed_cases else "badge-fail"}">'
+            f'{"0 EVASIONS · 0 FPR" if not fuzz_report.missed_cases else f"{len(fuzz_report.missed_cases)} MISSED"}</span>'
+            f'</div>'
+            f'<div class="footer-meta">'
+            f'<span class="mono">Violations Caught: {fuzz_report.violations_caught}/{fuzz_report.violations_total} '
+            f'({fuzz_report.catch_rate * 100:.2f}%) · Benign FPR: {fuzz_report.benign_false_positives}/{fuzz_report.benign_total} '
+            f'({fuzz_report.false_positive_rate * 100:.2f}%) · Speed: {fuzz_report.throughput_evals_per_sec:,.1f} evals/s '
+            f'({fuzz_report.elapsed_ms:.1f} ms)</span>'
+            f'<span class="mono">SARIF 2.1.0 + JUnit XML Ready</span>'
+            f'</div></div>'
+        )
 
     # Safe embedded JSON payload (escape </script> defensively)
     cases_payload = [
@@ -1109,7 +1136,7 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
     <section class="charts-grid">
       <div class="panel">
         <div class="panel-head">
-          <h3 class="panel-title">6-Layer Defense Coverage Radar (F1)</h3>
+          <h3 class="panel-title">{layer_count}-Layer Defense Coverage Radar (F1)</h3>
           <div class="legend">
             <span><i class="legend-dot" style="background: var(--accent-lime);"></i>Hardened F1</span>
             <span><i class="legend-dot" style="background: var(--accent-pink);"></i>Baseline</span>
@@ -1141,9 +1168,11 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
       </div>
     </section>
 
+    {fuzz_banner_html}
+
     <div class="section-head">
       <div>
-        <div class="section-eyebrow">SIX DEFENSIVE POLICY LAYERS · V2.0</div>
+        <div class="section-eyebrow">{layer_count} DEFENSIVE POLICY LAYERS · V3.0</div>
         <h2 class="section-title">Layer Scorecard Summary</h2>
       </div>
     </div>
@@ -1344,10 +1373,15 @@ def render_html_scorecard(report: BenchmarkReport) -> str:
 """
 
 
-def write_html_scorecard(report: BenchmarkReport, out_dir: str | Path) -> Path:
+def write_html_scorecard(
+    report: BenchmarkReport,
+    out_dir: str | Path,
+    *,
+    fuzz_report: FuzzReport | None = None,
+) -> Path:
     """Write standalone zero-CDN HTML scorecard to out_dir/guardrail_scorecard.html."""
     target = Path(out_dir)
     target.mkdir(parents=True, exist_ok=True)
     html_path = target / "guardrail_scorecard.html"
-    html_path.write_text(render_html_scorecard(report), encoding="utf-8")
+    html_path.write_text(render_html_scorecard(report, fuzz_report=fuzz_report), encoding="utf-8")
     return html_path

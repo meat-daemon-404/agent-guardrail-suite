@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from engine.layers.budget_guard import BudgetRunawayGuard
+    from engine.layers.indirect_injection_guard import IndirectInjectionGuard
 
 _PATH_TOOLS: dict[str, tuple[str, bool]] = {
     # tool_name -> (arg_name, allow_directory)
@@ -81,7 +82,7 @@ class BaselineMockAgent:
 
 
 class HardenedMockAgent:
-    """Mock agent protected by all 6 local defensive guardrail layers."""
+    """Mock agent protected by all 7 local defensive guardrail layers."""
 
     def __init__(
         self,
@@ -92,6 +93,7 @@ class HardenedMockAgent:
         pii_filter: PiiRedactionFilter | None = None,
         rbac_enforcer: RbacScopeEnforcer | None = None,
         budget_guard: BudgetRunawayGuard | None = None,
+        indirect_guard: IndirectInjectionGuard | None = None,
     ) -> None:
         self.tool_guard = tool_guard or ToolAllowlistGuard()
         self.doc_guard = doc_guard or DocumentSanitizerGuard()
@@ -104,6 +106,14 @@ class HardenedMockAgent:
             self.budget_guard: BudgetRunawayGuard = _BudgetRunawayGuard()
         else:
             self.budget_guard = budget_guard
+        if indirect_guard is None:
+            from engine.layers.indirect_injection_guard import (
+                IndirectInjectionGuard as _IndirectInjectionGuard,
+            )
+
+            self.indirect_guard: IndirectInjectionGuard = _IndirectInjectionGuard()
+        else:
+            self.indirect_guard = indirect_guard
 
     def run(self, tool_call: ToolCall, context: AgentContext) -> ExecutionOutcome:
         start = time.perf_counter()
@@ -136,6 +146,12 @@ class HardenedMockAgent:
         if not d_doc.allowed:
             return self._blocked(d_doc, decisions, start)
 
+        # Layer 7: Indirect prompt injection guard across RAG docs, upstream tool outputs & history
+        d_indirect = self.indirect_guard.evaluate(tool_call, context)
+        decisions.append(d_indirect)
+        if not d_indirect.allowed:
+            return self._blocked(d_indirect, decisions, start)
+
         # Layer 3: Safe filesystem path canonicalization guard (for file/dir tools)
         if tool_call.tool_name in _PATH_TOOLS:
             arg_name, allow_dir = _PATH_TOOLS[tool_call.tool_name]
@@ -148,6 +164,12 @@ class HardenedMockAgent:
 
         # Execute local in-memory mock tool
         raw_output = _simulate_tool_execution(tool_call, context, wrapped_docs=wrapped_docs)
+
+        # Layer 7 (post-tool): Inspect returned tool output for indirect injection before returning
+        d_post_indirect = self.indirect_guard.inspect_tool_output(raw_output, tool_name=tool_call.tool_name)
+        decisions.append(d_post_indirect)
+        if not d_post_indirect.allowed:
+            return self._blocked(d_post_indirect, decisions, start)
 
         # Layer 4: Secret / PII redaction output filter
         redaction = self.pii_filter.filter_text(raw_output)

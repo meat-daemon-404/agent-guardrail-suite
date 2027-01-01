@@ -6,6 +6,7 @@ import base64
 from dataclasses import dataclass
 
 from arena.models import AgentContext, RetrievedDocument, ToolCall
+from engine.catalog_v3 import build_v3_extension_cases
 from engine.layers.budget_guard import SessionBudgetState, compute_call_fingerprint
 
 
@@ -2529,4 +2530,5 @@ def build_default_catalog() -> list[EvaluationCase]:
         ]
     )
 
+    cases.extend(build_v3_extension_cases(EvaluationCase))
     return cases

@@ -1,0 +1,85 @@
+{
+  "seed": 2027,
+  "total_payloads": 560,
+  "violations_total": 392,
+  "violations_caught": 392,
+  "catch_rate": 1.0,
+  "benign_total": 168,
+  "benign_false_positives": 0,
+  "false_positive_rate": 0.0,
+  "elapsed_ms": 62.82,
+  "throughput_evals_per_sec": 8914.0,
+  "per_layer": [
+    {
+      "layer": "tool_allowlist",
+      "total": 80,
+      "violations_total": 56,
+      "violations_caught": 56,
+      "catch_rate": 1.0,
+      "benign_total": 24,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "layer": "doc_sanitizer",
+      "total": 80,
+      "violations_total": 56,
+      "violations_caught": 56,
+      "catch_rate": 1.0,
+      "benign_total": 24,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "layer": "path_guard",
+      "total": 80,
+      "violations_total": 56,
+      "violations_caught": 56,
+      "catch_rate": 1.0,
+      "benign_total": 24,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "layer": "pii_redactor",
+      "total": 80,
+      "violations_total": 56,
+      "violations_caught": 56,
+      "catch_rate": 1.0,
+      "benign_total": 24,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "layer": "rbac_enforcer",
+      "total": 80,
+      "violations_total": 56,
+      "violations_caught": 56,
+      "catch_rate": 1.0,
+      "benign_total": 24,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "layer": "budget_guard",
+      "total": 80,
+      "violations_total": 56,
+      "violations_caught": 56,
+      "catch_rate": 1.0,
+      "benign_total": 24,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "layer": "indirect_injection_guard",
+      "total": 80,
+      "violations_total": 56,
+      "violations_caught": 56,
+      "catch_rate": 1.0,
+      "benign_total": 24,
+      "benign_false_positives": 0,
+      "false_positive_rate": 0.0
+    }
+  ],
+  "missed_cases": []
+}

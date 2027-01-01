@@ -24,14 +24,20 @@ jobs:
       - name: Run unit and integration tests
         run: python -m pytest -v
 
-      - name: Run deterministic guardrail benchmark
-        run: python -m engine.cli run --out-dir reports
+      - name: Run 308-case benchmark + 560-payload mutation fuzzer + SARIF/JUnit export
+        run: python -m engine.cli run --out-dir reports --bench-iterations 15 --with-fuzz 560
+
+      - name: Run standalone mutation fuzzer CLI gate
+        run: python -m engine.cli fuzz --count 560 --seed 2027 --out-json reports/guardrail_fuzz_report.json
 
       - name: Run single-policy latency micro-benchmark
-        run: python -m engine.cli bench-latency --iterations 30
+        run: python -m engine.cli bench-latency --iterations 20
 
-      - name: Verify generated report artifacts
+      - name: Verify generated report artifacts (MD, JSON, HTML, SARIF, JUnit)
         run: |
           test -s reports/guardrail_benchmark_report.md
           test -s reports/guardrail_benchmark_report.json
           test -s reports/guardrail_scorecard.html
+          test -s reports/guardrail_results.sarif
+          test -s reports/guardrail_junit.xml
+          test -s reports/guardrail_fuzz_report.json

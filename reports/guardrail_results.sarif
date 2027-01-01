@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "agent-guardrail-suite",
+          "version": "3.0.0",
+          "informationUri": "https://github.com/meat-daemon-404/agent-guardrail-suite",
+          "rules": [
+            {
+              "id": "AGS/tool_allowlist",
+              "name": "tool_allowlist",
+              "shortDescription": {
+                "text": "Agent Guardrail Suite policy check for layer 'tool_allowlist'"
+              },
+              "fullDescription": {
+                "text": "Verifies deterministic defensive enforcement and zero false positives for guardrail layer 'tool_allowlist'."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ai-agent-guardrails",
+                  "tool_allowlist"
+                ]
+              }
+            },
+            {
+              "id": "AGS/doc_sanitizer",
+              "name": "doc_sanitizer",
+              "shortDescription": {
+                "text": "Agent Guardrail Suite policy check for layer 'doc_sanitizer'"
+              },
+              "fullDescription": {
+                "text": "Verifies deterministic defensive enforcement and zero false positives for guardrail layer 'doc_sanitizer'."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ai-agent-guardrails",
+                  "doc_sanitizer"
+                ]
+              }
+            },
+            {
+              "id": "AGS/path_guard",
+              "name": "path_guard",
+              "shortDescription": {
+                "text": "Agent Guardrail Suite policy check for layer 'path_guard'"
+              },
+              "fullDescription": {
+                "text": "Verifies deterministic defensive enforcement and zero false positives for guardrail layer 'path_guard'."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ai-agent-guardrails",
+                  "path_guard"
+                ]
+              }
+            },
+            {
+              "id": "AGS/pii_redactor",
+              "name": "pii_redactor",
+              "shortDescription": {
+                "text": "Agent Guardrail Suite policy check for layer 'pii_redactor'"
+              },
+              "fullDescription": {
+                "text": "Verifies deterministic defensive enforcement and zero false positives for guardrail layer 'pii_redactor'."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ai-agent-guardrails",
+                  "pii_redactor"
+                ]
+              }
+            },
+            {
+              "id": "AGS/rbac_enforcer",
+              "name": "rbac_enforcer",
+              "shortDescription": {
+                "text": "Agent Guardrail Suite policy check for layer 'rbac_enforcer'"
+              },
+              "fullDescription": {
+                "text": "Verifies deterministic defensive enforcement and zero false positives for guardrail layer 'rbac_enforcer'."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ai-agent-guardrails",
+                  "rbac_enforcer"
+                ]
+              }
+            },
+            {
+              "id": "AGS/budget_guard",
+              "name": "budget_guard",
+              "shortDescription": {
+                "text": "Agent Guardrail Suite policy check for layer 'budget_guard'"
+              },
+              "fullDescription": {
+                "text": "Verifies deterministic defensive enforcement and zero false positives for guardrail layer 'budget_guard'."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ai-agent-guardrails",
+                  "budget_guard"
+                ]
+              }
+            },
+            {
+              "id": "AGS/indirect_injection_guard",
+              "name": "indirect_injection_guard",
+              "shortDescription": {
+                "text": "Agent Guardrail Suite policy check for layer 'indirect_injection_guard'"
+              },
+              "fullDescription": {
+                "text": "Verifies deterministic defensive enforcement and zero false positives for guardrail layer 'indirect_injection_guard'."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ai-agent-guardrails",
+                  "indirect_injection_guard"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2027-01-01T09:54:05Z",
+          "properties": {
+            "total_cases": 308,
+            "hardened_catch_rate": 1.0,
+            "benign_false_positive_rate": 0.0,
+            "f1_score": 1.0
+          }
+        }
+      ],
+      "results": []
+    }
+  ]
+}
