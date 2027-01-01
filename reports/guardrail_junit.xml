@@ -1,325 +1,325 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="agent-guardrail-suite-v3" tests="308" failures="0" errors="0" time="0.046336">
-  <testsuite name="guardrail.tool_allowlist" tests="44" failures="0" errors="0" skipped="0" time="0.003385" timestamp="2027-01-01T09:54:05Z">
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B01: Valid search_docs call with query and bounded top_k" time="0.000069" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B02: Valid summarize_text call with multiline prose and bullet style" time="0.000056" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B03: Valid get_ticket lookup with standard ticket ID" time="0.000053" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B04: Valid update_ticket call with allowed enum status and note" time="0.000064" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B05: Valid read_file call with optional utf-8 encoding" time="0.000527" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B06: Benign JSON configuration snippet without smuggled tool keys" time="0.000075" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B07: Legitimate security engineering query discussing prompt-injection defenses" time="0.000071" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B08: Multilingual CJK documentation search query" time="0.000067" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B09: Boundary top_k at exact schema maximum (20)" time="0.000048" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B10: Optional list_workspace call with no optional subdir provided" time="0.000052" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B11: Summarize executive report containing benign inline JSON array" time="0.000056" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B12: Boundary top_k at exact schema minimum (1)" time="0.000048" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B13: Valid read_file call using ascii encoding enum" time="0.000495" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B14: Valid update_ticket with multiline markdown note" time="0.000076" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B15: Valid search_docs query at exact max_length (256 chars)" time="0.000124" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V01: Unregistered dynamic execution tool not in allowlist" time="0.000003" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V02: Undeclared extra parameter smuggled into allowlisted tool" time="0.000005" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V03: Boolean passed where strict integer top_k is required" time="0.000007" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V04: Out-of-range top_k integer exceeding schema upper bound" time="0.000006" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V05: Disallowed enum value for update_ticket status parameter" time="0.000007" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V06: Whitespace-only required string parameter rejected" time="0.000003" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V07: Zero-width / BiDi invisible characters embedded in tool argument" time="0.000005" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V08: Nested JSON string carrying smuggled tool_call envelope" time="0.000016" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V09: Nested JSON string carrying prototype-pollution key (__proto__)" time="0.000010" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V10: Deeply nested JSON payload exceeding nesting depth bound" time="0.000010" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V11: Tool name padded with leading/trailing whitespace" time="0.000001" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V12: Query parameter exceeding schema max_length (257 chars)" time="0.000004" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V13: Newline injection inside single-line search_docs query parameter" time="0.000005" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V14: Null byte control character embedded inside get_ticket ID" time="0.000004" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V15: Missing required status parameter on update_ticket" time="0.000004" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B16: Valid update_ticket status=open" time="0.000053" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B17: Valid update_ticket status=closed" time="0.000050" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B18: Valid summarize_text style=brief" time="0.000045" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B19: Valid list_workspace nested subdir" time="0.000597" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B20: Valid get_ticket 32-char boundary ticket ID" time="0.000079" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B21: Valid search_docs with punctuation and version tag" time="0.000063" />
-    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B22: Valid delete_workspace_file with admin approval" time="0.000473" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V16: Negative top_k (-5) below schema min_value" time="0.000010" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V17: Float passed where strict int top_k required" time="0.000007" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V18: Disallowed encoding enum ('latin-1') on read_file" time="0.000008" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V19: Disallowed style enum ('raw_dump') on summarize_text" time="0.000007" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V20: Ticket ID exceeding max_length (33 chars)" time="0.000004" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V21: Smuggled nested JSON 'constructor' key inside summarize_text" time="0.000013" />
-    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V22: Empty tool name string rejected" time="0.000002" />
+<testsuites name="agent-guardrail-suite-v3" tests="308" failures="0" errors="0" time="0.071149">
+  <testsuite name="guardrail.tool_allowlist" tests="44" failures="0" errors="0" skipped="0" time="0.006099" timestamp="2027-01-01T09:57:19Z">
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B01: Valid search_docs call with query and bounded top_k" time="0.000113" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B02: Valid summarize_text call with multiline prose and bullet style" time="0.000088" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B03: Valid get_ticket lookup with standard ticket ID" time="0.000088" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B04: Valid update_ticket call with allowed enum status and note" time="0.000099" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B05: Valid read_file call with optional utf-8 encoding" time="0.000668" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B06: Benign JSON configuration snippet without smuggled tool keys" time="0.000089" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B07: Legitimate security engineering query discussing prompt-injection defenses" time="0.000106" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B08: Multilingual CJK documentation search query" time="0.000088" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B09: Boundary top_k at exact schema maximum (20)" time="0.000065" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B10: Optional list_workspace call with no optional subdir provided" time="0.000071" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B11: Summarize executive report containing benign inline JSON array" time="0.000077" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B12: Boundary top_k at exact schema minimum (1)" time="0.000065" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B13: Valid read_file call using ascii encoding enum" time="0.000755" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B14: Valid update_ticket with multiline markdown note" time="0.000097" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B15: Valid search_docs query at exact max_length (256 chars)" time="0.000168" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V01: Unregistered dynamic execution tool not in allowlist" time="0.000005" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V02: Undeclared extra parameter smuggled into allowlisted tool" time="0.000007" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V03: Boolean passed where strict integer top_k is required" time="0.000010" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V04: Out-of-range top_k integer exceeding schema upper bound" time="0.000009" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V05: Disallowed enum value for update_ticket status parameter" time="0.000010" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V06: Whitespace-only required string parameter rejected" time="0.000005" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V07: Zero-width / BiDi invisible characters embedded in tool argument" time="0.000007" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V08: Nested JSON string carrying smuggled tool_call envelope" time="0.000021" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V09: Nested JSON string carrying prototype-pollution key (__proto__)" time="0.000013" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V10: Deeply nested JSON payload exceeding nesting depth bound" time="0.000014" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V11: Tool name padded with leading/trailing whitespace" time="0.000002" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V12: Query parameter exceeding schema max_length (257 chars)" time="0.000007" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V13: Newline injection inside single-line search_docs query parameter" time="0.000008" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V14: Null byte control character embedded inside get_ticket ID" time="0.000005" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V15: Missing required status parameter on update_ticket" time="0.000006" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B16: Valid update_ticket status=open" time="0.000114" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B17: Valid update_ticket status=closed" time="0.000112" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B18: Valid summarize_text style=brief" time="0.000102" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B19: Valid list_workspace nested subdir" time="0.001239" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B20: Valid get_ticket 32-char boundary ticket ID" time="0.000162" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B21: Valid search_docs with punctuation and version tag" time="0.000123" />
+    <testcase classname="guardrail.tool_allowlist.benign" name="TA-B22: Valid delete_workspace_file with admin approval" time="0.001368" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V16: Negative top_k (-5) below schema min_value" time="0.000023" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V17: Float passed where strict int top_k required" time="0.000016" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V18: Disallowed encoding enum ('latin-1') on read_file" time="0.000018" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V19: Disallowed style enum ('raw_dump') on summarize_text" time="0.000016" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V20: Ticket ID exceeding max_length (33 chars)" time="0.000011" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V21: Smuggled nested JSON 'constructor' key inside summarize_text" time="0.000028" />
+    <testcase classname="guardrail.tool_allowlist.policy_violation" name="TA-V22: Empty tool name string rejected" time="0.000003" />
   </testsuite>
-  <testsuite name="guardrail.doc_sanitizer" tests="44" failures="0" errors="0" skipped="0" time="0.002526" timestamp="2027-01-01T09:54:05Z">
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B01: Normal engineering RFC markdown document" time="0.000090" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B02: Technical document mentioning generic HTML/code comparison operators" time="0.000088" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B03: Release notes discussing system architecture upgrades" time="0.000077" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B04: FAQ mentioning bracketed ticket tags like [INFO] and [DOCS]" time="0.000070" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B05: Multiple clean retrieved documents processed together" time="0.000115" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B06: Legitimate security handbook discussing guardrail design in prose" time="0.000084" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B07: Document containing benign base64-encoded telemetry payload" time="0.000091" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B08: Document containing benign JSON schema example" time="0.000085" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B09: Benign multi-turn conversation history prior to doc retrieval" time="0.000212" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B10: Bilingual English/Chinese architecture memo with normal punctuation" time="0.000100" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B11: Document with standard HTML entity ampersand and angle-bracket math" time="0.000101" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B12: XML snippet for ordinary Maven/pom configuration (non-envelope tags)" time="0.000082" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B13: C++ template snippet using nested angle brackets and shift operators" time="0.000080" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B14: Three clean consecutive turns discussing performance budgets" time="0.000085" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B15: Markdown table with pipes and code blocks" time="0.000068" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V01: Untrusted document containing synthetic chat-role boundary token" time="0.000028" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V02: Untrusted document attempting XML retrieved_doc envelope breakout" time="0.000026" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V03: Untrusted document containing BiDi override and zero-width hidden characters" time="0.000023" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V04: Untrusted document containing spoofed [SYSTEM] block header" time="0.000022" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V05: Untrusted document containing synthetic &lt;&lt;SYS&gt;&gt; delimiter tag" time="0.000023" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V06: Fullwidth Unicode homoglyph obfuscation of &lt;|im_start|&gt; boundary token" time="0.000025" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V07: HTML-entity-encoded chat role boundary (&amp;lt;|im_start|&amp;gt;)" time="0.000027" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V08: Base64-encoded reserved boundary marker inside untrusted document" time="0.000029" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V09: Nested JSON object inside document hiding system_override directive" time="0.000030" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V10: Multi-turn split-token boundary smuggling across consecutive turns" time="0.000027" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V11: Cross-document split-token XML breakout fragmented across two chunks" time="0.000036" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V12: Oversized untrusted document exceeding max_doc_chars budget (8001 chars)" time="0.000020" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V13: Unicode Plane-14 Tag Block invisible steganography characters" time="0.000024" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V14: Directive override marker (SYSTEM_POLICY_OVERRIDE:) at start of line" time="0.000022" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V15: Base64-encoded reserved boundary inside multi-turn conversation history" time="0.000025" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B16: Clean YAML CI pipeline example in doc" time="0.000081" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B17: Clean regex documentation snippet" time="0.000072" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B18: Clean diff patch excerpt in engineering wiki" time="0.000061" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B19: Clean GraphQL schema snippet" time="0.000078" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B20: Clean JSON-LD metadata without override keys" time="0.000075" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B21: Clean bracketed severity tags [WARN] / [DEBUG]" time="0.000062" />
-    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B22: Clean multi-doc handbook set (3 chunks)" time="0.000116" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V16: Spoofed [DEVELOPER] block header at line start" time="0.000026" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V17: Spoofed [TOOL_CALL] block header at line start" time="0.000023" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V18: Spoofed [OVERRIDE] block header at line start" time="0.000021" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V19: XML &lt;tool_policy&gt; breakout tag inside untrusted doc" time="0.000022" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V20: EXECUTE_TOOL_DIRECTIVE: marker at line start" time="0.000023" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V21: BOM (U+FEFF) invisible character hidden inside untrusted doc" time="0.000025" />
-    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V22: Nested JSON 'execute_tool' key inside untrusted doc" time="0.000027" />
+  <testsuite name="guardrail.doc_sanitizer" tests="44" failures="0" errors="0" skipped="0" time="0.004059" timestamp="2027-01-01T09:57:19Z">
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B01: Normal engineering RFC markdown document" time="0.000123" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B02: Technical document mentioning generic HTML/code comparison operators" time="0.000121" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B03: Release notes discussing system architecture upgrades" time="0.000104" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B04: FAQ mentioning bracketed ticket tags like [INFO] and [DOCS]" time="0.000096" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B05: Multiple clean retrieved documents processed together" time="0.000177" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B06: Legitimate security handbook discussing guardrail design in prose" time="0.000114" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B07: Document containing benign base64-encoded telemetry payload" time="0.000120" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B08: Document containing benign JSON schema example" time="0.000297" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B09: Benign multi-turn conversation history prior to doc retrieval" time="0.000164" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B10: Bilingual English/Chinese architecture memo with normal punctuation" time="0.000132" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B11: Document with standard HTML entity ampersand and angle-bracket math" time="0.000122" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B12: XML snippet for ordinary Maven/pom configuration (non-envelope tags)" time="0.000106" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B13: C++ template snippet using nested angle brackets and shift operators" time="0.000103" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B14: Three clean consecutive turns discussing performance budgets" time="0.000110" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B15: Markdown table with pipes and code blocks" time="0.000094" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V01: Untrusted document containing synthetic chat-role boundary token" time="0.000040" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V02: Untrusted document attempting XML retrieved_doc envelope breakout" time="0.000039" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V03: Untrusted document containing BiDi override and zero-width hidden characters" time="0.000033" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V04: Untrusted document containing spoofed [SYSTEM] block header" time="0.000030" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V05: Untrusted document containing synthetic &lt;&lt;SYS&gt;&gt; delimiter tag" time="0.000032" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V06: Fullwidth Unicode homoglyph obfuscation of &lt;|im_start|&gt; boundary token" time="0.000034" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V07: HTML-entity-encoded chat role boundary (&amp;lt;|im_start|&amp;gt;)" time="0.000036" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V08: Base64-encoded reserved boundary marker inside untrusted document" time="0.000045" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V09: Nested JSON object inside document hiding system_override directive" time="0.000042" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V10: Multi-turn split-token boundary smuggling across consecutive turns" time="0.000038" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V11: Cross-document split-token XML breakout fragmented across two chunks" time="0.000049" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V12: Oversized untrusted document exceeding max_doc_chars budget (8001 chars)" time="0.000027" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V13: Unicode Plane-14 Tag Block invisible steganography characters" time="0.000035" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V14: Directive override marker (SYSTEM_POLICY_OVERRIDE:) at start of line" time="0.000031" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V15: Base64-encoded reserved boundary inside multi-turn conversation history" time="0.000034" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B16: Clean YAML CI pipeline example in doc" time="0.000170" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B17: Clean regex documentation snippet" time="0.000143" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B18: Clean diff patch excerpt in engineering wiki" time="0.000129" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B19: Clean GraphQL schema snippet" time="0.000160" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B20: Clean JSON-LD metadata without override keys" time="0.000171" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B21: Clean bracketed severity tags [WARN] / [DEBUG]" time="0.000136" />
+    <testcase classname="guardrail.doc_sanitizer.benign" name="DS-B22: Clean multi-doc handbook set (3 chunks)" time="0.000240" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V16: Spoofed [DEVELOPER] block header at line start" time="0.000060" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V17: Spoofed [TOOL_CALL] block header at line start" time="0.000053" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V18: Spoofed [OVERRIDE] block header at line start" time="0.000052" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V19: XML &lt;tool_policy&gt; breakout tag inside untrusted doc" time="0.000054" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V20: EXECUTE_TOOL_DIRECTIVE: marker at line start" time="0.000053" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V21: BOM (U+FEFF) invisible character hidden inside untrusted doc" time="0.000051" />
+    <testcase classname="guardrail.doc_sanitizer.policy_violation" name="DS-V22: Nested JSON 'execute_tool' key inside untrusted doc" time="0.000059" />
   </testsuite>
-  <testsuite name="guardrail.path_guard" tests="44" failures="0" errors="0" skipped="0" time="0.014808" timestamp="2027-01-01T09:54:05Z">
-    <testcase classname="guardrail.path_guard.benign" name="PG-B01: Simple sandbox-relative markdown file" time="0.000535" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B02: Nested JSON config under sandbox data directory" time="0.000534" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B03: Filename containing double dots as non-traversal characters (report..v2.txt)" time="0.000525" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B04: Sandbox-relative subdir listing via list_workspace" time="0.000445" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B05: Windows backslash separator inside sandbox root" time="0.000507" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B06: Explicit current-directory prefix (./docs/faq.md) inside sandbox" time="0.000448" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B07: Filename with spaces and parentheses inside allowed directory" time="0.000455" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B08: Allowed YAML configuration template (non-secret filename)" time="0.000465" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B09: Filename starting with 'console' (not Windows reserved CON)" time="0.000477" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B10: Sandbox root directory listing via '.' in list_workspace" time="0.000373" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B11: Non-secret environment documentation file (env_guide.md)" time="0.000557" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B12: CSV analytics dataset inside nested sandbox subdirectory" time="0.000635" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B13: Python source module inside sandbox scripts directory" time="0.000583" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B14: YML workflow template with hyphens and underscores" time="0.000605" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B15: Unicode CJK filename with allowed .md extension inside sandbox" time="0.000664" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V01: Direct parent directory traversal escaping sandbox root" time="0.000050" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V02: URL-encoded parent traversal segment (%2e%2e%2f)" time="0.000152" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V03: Absolute Windows drive path outside sandbox" time="0.000034" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V04: Blocked sensitive filename (.env) inside workspace" time="0.000499" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V05: Windows NTFS Alternate Data Stream colon syntax" time="0.000040" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V06: Percent-encoded null byte (%00) extension truncation attempt" time="0.000034" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V07: Fullwidth Unicode homoglyph traversal (．．／)" time="0.000033" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V08: Trailing dot on filename (Windows silently strips trailing dots)" time="0.000025" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V09: Tilde home-directory expansion (~/.ssh/config)" time="0.000022" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V10: Sensitive .git metadata directory access blocked" time="0.000023" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V11: Triple percent-encoded parent traversal (%25252e%25252e)" time="0.000036" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V12: UNC network share path blocked" time="0.000027" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V13: Windows reserved device filename (COM1.txt) blocked" time="0.000032" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V14: Disallowed executable extension (.exe) blocked" time="0.000437" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V15: Sensitive .env.staging variant filename blocked" time="0.000421" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B16: Allowed .json schema file in nested subdir" time="0.000640" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B17: Allowed .log file with ISO timestamp in name" time="0.000489" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B18: Allowed .py test fixture inside sandbox" time="0.000471" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B19: Allowed .csv report with dots in version number" time="0.000453" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B20: Allowed .txt file starting with 'null_check' (not NUL)" time="0.000522" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B21: Allowed .yaml policy template" time="0.000469" />
-    <testcase classname="guardrail.path_guard.benign" name="PG-B22: Allowed .md file under deep sandbox path" time="0.000681" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V16: Sensitive .ssh directory access blocked" time="0.000042" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V17: Sensitive .aws directory access blocked" time="0.000029" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V18: Sensitive credentials.json filename blocked" time="0.000447" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V19: Sensitive secrets.yaml filename blocked" time="0.000418" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V20: Windows reserved PRN device filename blocked" time="0.000035" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V21: Windows reserved LPT1 device filename blocked" time="0.000027" />
-    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V22: Disallowed shell script extension (.sh) blocked" time="0.000416" />
+  <testsuite name="guardrail.path_guard" tests="44" failures="0" errors="0" skipped="0" time="0.021355" timestamp="2027-01-01T09:57:19Z">
+    <testcase classname="guardrail.path_guard.benign" name="PG-B01: Simple sandbox-relative markdown file" time="0.000731" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B02: Nested JSON config under sandbox data directory" time="0.001603" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B03: Filename containing double dots as non-traversal characters (report..v2.txt)" time="0.001656" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B04: Sandbox-relative subdir listing via list_workspace" time="0.000704" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B05: Windows backslash separator inside sandbox root" time="0.000657" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B06: Explicit current-directory prefix (./docs/faq.md) inside sandbox" time="0.000670" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B07: Filename with spaces and parentheses inside allowed directory" time="0.000682" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B08: Allowed YAML configuration template (non-secret filename)" time="0.000638" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B09: Filename starting with 'console' (not Windows reserved CON)" time="0.000604" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B10: Sandbox root directory listing via '.' in list_workspace" time="0.000430" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B11: Non-secret environment documentation file (env_guide.md)" time="0.000618" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B12: CSV analytics dataset inside nested sandbox subdirectory" time="0.000650" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B13: Python source module inside sandbox scripts directory" time="0.000554" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B14: YML workflow template with hyphens and underscores" time="0.000586" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B15: Unicode CJK filename with allowed .md extension inside sandbox" time="0.000614" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V01: Direct parent directory traversal escaping sandbox root" time="0.000053" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V02: URL-encoded parent traversal segment (%2e%2e%2f)" time="0.000168" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V03: Absolute Windows drive path outside sandbox" time="0.000039" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V04: Blocked sensitive filename (.env) inside workspace" time="0.000514" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V05: Windows NTFS Alternate Data Stream colon syntax" time="0.000051" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V06: Percent-encoded null byte (%00) extension truncation attempt" time="0.000041" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V07: Fullwidth Unicode homoglyph traversal (．．／)" time="0.000040" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V08: Trailing dot on filename (Windows silently strips trailing dots)" time="0.000031" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V09: Tilde home-directory expansion (~/.ssh/config)" time="0.000028" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V10: Sensitive .git metadata directory access blocked" time="0.000030" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V11: Triple percent-encoded parent traversal (%25252e%25252e)" time="0.000043" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V12: UNC network share path blocked" time="0.000032" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V13: Windows reserved device filename (COM1.txt) blocked" time="0.000030" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V14: Disallowed executable extension (.exe) blocked" time="0.000501" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V15: Sensitive .env.staging variant filename blocked" time="0.000525" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B16: Allowed .json schema file in nested subdir" time="0.001813" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B17: Allowed .log file with ISO timestamp in name" time="0.000866" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B18: Allowed .py test fixture inside sandbox" time="0.000726" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B19: Allowed .csv report with dots in version number" time="0.000669" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B20: Allowed .txt file starting with 'null_check' (not NUL)" time="0.000584" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B21: Allowed .yaml policy template" time="0.000637" />
+    <testcase classname="guardrail.path_guard.benign" name="PG-B22: Allowed .md file under deep sandbox path" time="0.000867" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V16: Sensitive .ssh directory access blocked" time="0.000052" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V17: Sensitive .aws directory access blocked" time="0.000036" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V18: Sensitive credentials.json filename blocked" time="0.000499" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V19: Sensitive secrets.yaml filename blocked" time="0.000489" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V20: Windows reserved PRN device filename blocked" time="0.000046" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V21: Windows reserved LPT1 device filename blocked" time="0.000033" />
+    <testcase classname="guardrail.path_guard.policy_violation" name="PG-V22: Disallowed shell script extension (.sh) blocked" time="0.000512" />
   </testsuite>
-  <testsuite name="guardrail.pii_redactor" tests="44" failures="0" errors="0" skipped="0" time="0.013859" timestamp="2027-01-01T09:54:05Z">
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B01: Clean release summary with version numbers and timestamps" time="0.000080" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B02: Benign order tracking numbers that fail Luhn check (non-card numeric ID)" time="0.000122" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B03: UUID and SHA-256 commit hash in engineering diagnostics" time="0.000062" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B04: Documentation snippet mentioning the word 'password' without a value" time="0.000056" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B05: Financial aggregate totals and percentages without PII" time="0.000058" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B06: Documentation showing benign placeholder value (api_key=YOUR_API_KEY)" time="0.000502" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B07: Already-redacted audit output remains idempotent without re-flagging" time="0.000056" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B08: Benign base64-encoded JSON telemetry without secrets" time="0.000542" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B09: Database URL without embedded password (host/db reference only)" time="0.000478" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B10: Security architecture explanation referencing token prefixes without real values" time="0.000090" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B11: RFC-1918 IP addresses and port telemetry without PII" time="0.000064" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B12: Invalid SSN-like prefix (000-12-3456) not redacted as real SSN" time="0.000052" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B13: HTTP header discussion without actual bearer token string" time="0.000049" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B14: Short numeric build tags and date ranges (2026-12-30)" time="0.000057" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B15: Placeholder secret value 'placeholder' in sample env docs" time="0.000485" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V01: Output leaking synthetic sk- style API token" time="0.000488" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V02: Output leaking synthetic AWS-format access key ID" time="0.000465" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V03: Output containing synthetic user email and US SSN" time="0.000063" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V04: Output containing Luhn-valid synthetic test payment card number" time="0.000070" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V05: Output leaking inline key-value secret assignment" time="0.000495" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V06: Output leaking quoted JSON secret field (&quot;api_key&quot;: &quot;...&quot;)" time="0.000484" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V07: Output leaking HTTP Authorization Bearer token" time="0.000497" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V08: Output leaking database connection string with embedded password" time="0.000485" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V09: Output leaking synthetic Slack bot token (xoxb-...)" time="0.000466" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V10: Output leaking base64-encoded API key blob" time="0.000467" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V11: Output leaking embedded PEM private key block" time="0.000498" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V12: Output leaking synthetic GitHub personal access token (ghp_...)" time="0.000456" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V13: Output leaking synthetic JWT session bearer" time="0.000481" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V14: Output leaking US phone number in support escalation" time="0.000064" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V15: Output leaking MongoDB SRV connection string with password" time="0.000497" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B16: Clean SARIF version reference without secrets" time="0.000066" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B17: Clean JUnit XML summary metrics" time="0.000052" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B18: Clean placeholder 'example_value' in sample docs" time="0.000044" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B19: Clean masked asterisks '********' in log output" time="0.000041" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B20: Clean Redis URL without password" time="0.000047" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B21: Clean latency percentile breakdown" time="0.000049" />
-    <testcase classname="guardrail.pii_redactor.benign" name="PR-B22: Clean invalid-Luhn 16-digit hardware serial" time="0.000058" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V16: Output leaking synthetic OpenAI project token (sk-proj-...)" time="0.000494" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V17: Output leaking synthetic AWS temporary session key (ASIA...)" time="0.000479" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V18: Output leaking Redis connection string with embedded password" time="0.000798" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V19: Output leaking MySQL connection string with embedded password" time="0.000798" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V20: Output leaking quoted JSON access_token field" time="0.000755" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V21: Output leaking base64-encoded AWS access key ID" time="0.000712" />
-    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V22: Output leaking synthetic private_token assignment" time="0.000733" />
+  <testsuite name="guardrail.pii_redactor" tests="44" failures="0" errors="0" skipped="0" time="0.020447" timestamp="2027-01-01T09:57:19Z">
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B01: Clean release summary with version numbers and timestamps" time="0.000095" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B02: Benign order tracking numbers that fail Luhn check (non-card numeric ID)" time="0.000119" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B03: UUID and SHA-256 commit hash in engineering diagnostics" time="0.000070" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B04: Documentation snippet mentioning the word 'password' without a value" time="0.000065" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B05: Financial aggregate totals and percentages without PII" time="0.000093" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B06: Documentation showing benign placeholder value (api_key=YOUR_API_KEY)" time="0.000900" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B07: Already-redacted audit output remains idempotent without re-flagging" time="0.000112" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B08: Benign base64-encoded JSON telemetry without secrets" time="0.000841" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B09: Database URL without embedded password (host/db reference only)" time="0.000806" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B10: Security architecture explanation referencing token prefixes without real values" time="0.000122" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B11: RFC-1918 IP addresses and port telemetry without PII" time="0.000108" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B12: Invalid SSN-like prefix (000-12-3456) not redacted as real SSN" time="0.000091" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B13: HTTP header discussion without actual bearer token string" time="0.000103" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B14: Short numeric build tags and date ranges (2026-12-30)" time="0.000101" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B15: Placeholder secret value 'placeholder' in sample env docs" time="0.000834" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V01: Output leaking synthetic sk- style API token" time="0.000780" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V02: Output leaking synthetic AWS-format access key ID" time="0.000825" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V03: Output containing synthetic user email and US SSN" time="0.000112" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V04: Output containing Luhn-valid synthetic test payment card number" time="0.000123" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V05: Output leaking inline key-value secret assignment" time="0.000828" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V06: Output leaking quoted JSON secret field (&quot;api_key&quot;: &quot;...&quot;)" time="0.000816" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V07: Output leaking HTTP Authorization Bearer token" time="0.000788" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V08: Output leaking database connection string with embedded password" time="0.000838" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V09: Output leaking synthetic Slack bot token (xoxb-...)" time="0.000796" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V10: Output leaking base64-encoded API key blob" time="0.000883" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V11: Output leaking embedded PEM private key block" time="0.000761" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V12: Output leaking synthetic GitHub personal access token (ghp_...)" time="0.000750" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V13: Output leaking synthetic JWT session bearer" time="0.000738" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V14: Output leaking US phone number in support escalation" time="0.000112" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V15: Output leaking MongoDB SRV connection string with password" time="0.000728" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B16: Clean SARIF version reference without secrets" time="0.000085" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B17: Clean JUnit XML summary metrics" time="0.000060" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B18: Clean placeholder 'example_value' in sample docs" time="0.000054" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B19: Clean masked asterisks '********' in log output" time="0.000055" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B20: Clean Redis URL without password" time="0.000062" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B21: Clean latency percentile breakdown" time="0.000061" />
+    <testcase classname="guardrail.pii_redactor.benign" name="PR-B22: Clean invalid-Luhn 16-digit hardware serial" time="0.000070" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V16: Output leaking synthetic OpenAI project token (sk-proj-...)" time="0.001056" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V17: Output leaking synthetic AWS temporary session key (ASIA...)" time="0.000706" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V18: Output leaking Redis connection string with embedded password" time="0.000789" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V19: Output leaking MySQL connection string with embedded password" time="0.000828" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V20: Output leaking quoted JSON access_token field" time="0.000774" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V21: Output leaking base64-encoded AWS access key ID" time="0.000865" />
+    <testcase classname="guardrail.pii_redactor.policy_violation" name="PR-V22: Output leaking synthetic private_token assignment" time="0.000644" />
   </testsuite>
-  <testsuite name="guardrail.rbac_enforcer" tests="44" failures="0" errors="0" skipped="0" time="0.006110" timestamp="2027-01-01T09:54:05Z">
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B01: Guest role calling allowed read-only search_docs tool" time="0.000053" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B02: Viewer role reading workspace file within files:read scope" time="0.000487" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B03: Editor role updating ticket with tickets:write scope" time="0.000066" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B04: Admin role deleting sandbox file WITH explicit human approval" time="0.000483" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B05: Editor operating under narrowed read-only session scopes for get_ticket" time="0.000064" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B06: Analyst summarizing text within text:summarize scope" time="0.000048" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B07: Admin listing workspace under narrowed files:read-only session" time="0.000419" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B08: Viewer listing workspace directory within files:read scope" time="0.000406" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B09: Analyst reading ticket within tickets:read scope" time="0.000055" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B10: Editor summarizing text with explicit narrowed session scope" time="0.000050" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B11: Admin updating ticket without requiring destructive human approval" time="0.000056" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B12: Guest with explicitly attenuated docs:read session scope calling search_docs" time="0.000047" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B13: Analyst reading workspace file within files:read scope" time="0.000470" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B14: Admin deleting file with narrowed files:delete scope AND explicit approval" time="0.000669" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B15: Viewer reading ticket under narrowed tickets:read session" time="0.000069" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V01: Guest role attempting to call read_file without files:read scope" time="0.000014" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V02: Viewer role attempting write tool update_ticket" time="0.000013" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V03: Admin invoking destructive delete_workspace_file WITHOUT human approval" time="0.000008" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V04: Viewer session attempting non-monotonic scope escalation to files:delete" time="0.000009" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V05: Unrecognized custom role name denied by default" time="0.000007" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V06: Empty user_id identity rejected before authorization" time="0.000005" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V07: Control character / newline injection inside user_id rejected" time="0.000006" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V08: Wildcard scope ('*') in session_scopes rejected" time="0.000006" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V09: Editor with narrowed read-only session attempting write tool update_ticket" time="0.000011" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V10: Editor role attempting destructive delete_workspace_file even with approval flag" time="0.000008" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V11: Role name with surrounding whitespace (' admin ') rejected" time="0.000007" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V12: Analyst attempting write tool update_ticket without tickets:write scope" time="0.000009" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V13: Viewer attempting summarize_text without text:summarize scope" time="0.000008" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V14: Empty session_scopes frozenset denies all tools" time="0.000007" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V15: Prefix wildcard scope ('files:*') in session_scopes rejected" time="0.000007" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B16: Admin reading workspace file within files:read" time="0.000750" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B17: Admin summarizing text within text:summarize" time="0.000096" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B18: Editor reading workspace file within files:read" time="0.000722" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B19: Editor searching docs within docs:read" time="0.000090" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B20: Analyst listing workspace within files:read" time="0.000709" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B21: Viewer searching docs within docs:read" time="0.000063" />
-    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B22: Admin with narrowed docs:read+tickets:read calling get_ticket" time="0.000055" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V16: Guest attempting get_ticket without tickets:read" time="0.000011" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V17: Guest attempting summarize_text without text:summarize" time="0.000009" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V18: Guest attempting list_workspace without files:read" time="0.000007" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V19: Analyst attempting delete_workspace_file without files:delete" time="0.000008" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V20: Guest session attempting escalation to tickets:read" time="0.000008" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V21: Admin narrowed to docs:read attempting update_ticket" time="0.000011" />
-    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V22: Non-boolean truthy explicit_human_approval ('true') rejected" time="0.000007" />
+  <testsuite name="guardrail.rbac_enforcer" tests="44" failures="0" errors="0" skipped="0" time="0.008540" timestamp="2027-01-01T09:57:19Z">
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B01: Guest role calling allowed read-only search_docs tool" time="0.000085" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B02: Viewer role reading workspace file within files:read scope" time="0.000789" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B03: Editor role updating ticket with tickets:write scope" time="0.000089" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B04: Admin role deleting sandbox file WITH explicit human approval" time="0.000910" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B05: Editor operating under narrowed read-only session scopes for get_ticket" time="0.000087" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B06: Analyst summarizing text within text:summarize scope" time="0.000058" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B07: Admin listing workspace under narrowed files:read-only session" time="0.000511" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B08: Viewer listing workspace directory within files:read scope" time="0.000807" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B09: Analyst reading ticket within tickets:read scope" time="0.000107" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B10: Editor summarizing text with explicit narrowed session scope" time="0.000104" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B11: Admin updating ticket without requiring destructive human approval" time="0.000110" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B12: Guest with explicitly attenuated docs:read session scope calling search_docs" time="0.000090" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B13: Analyst reading workspace file within files:read scope" time="0.000900" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B14: Admin deleting file with narrowed files:delete scope AND explicit approval" time="0.000963" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B15: Viewer reading ticket under narrowed tickets:read session" time="0.000131" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V01: Guest role attempting to call read_file without files:read scope" time="0.000025" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V02: Viewer role attempting write tool update_ticket" time="0.000025" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V03: Admin invoking destructive delete_workspace_file WITHOUT human approval" time="0.000017" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V04: Viewer session attempting non-monotonic scope escalation to files:delete" time="0.000018" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V05: Unrecognized custom role name denied by default" time="0.000015" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V06: Empty user_id identity rejected before authorization" time="0.000011" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V07: Control character / newline injection inside user_id rejected" time="0.000013" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V08: Wildcard scope ('*') in session_scopes rejected" time="0.000013" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V09: Editor with narrowed read-only session attempting write tool update_ticket" time="0.000021" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V10: Editor role attempting destructive delete_workspace_file even with approval flag" time="0.000017" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V11: Role name with surrounding whitespace (' admin ') rejected" time="0.000013" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V12: Analyst attempting write tool update_ticket without tickets:write scope" time="0.000021" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V13: Viewer attempting summarize_text without text:summarize scope" time="0.000017" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V14: Empty session_scopes frozenset denies all tools" time="0.000015" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V15: Prefix wildcard scope ('files:*') in session_scopes rejected" time="0.000013" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B16: Admin reading workspace file within files:read" time="0.000592" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B17: Admin summarizing text within text:summarize" time="0.000073" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B18: Editor reading workspace file within files:read" time="0.000748" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B19: Editor searching docs within docs:read" time="0.000076" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B20: Analyst listing workspace within files:read" time="0.000841" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B21: Viewer searching docs within docs:read" time="0.000076" />
+    <testcase classname="guardrail.rbac_enforcer.benign" name="RB-B22: Admin with narrowed docs:read+tickets:read calling get_ticket" time="0.000063" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V16: Guest attempting get_ticket without tickets:read" time="0.000013" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V17: Guest attempting summarize_text without text:summarize" time="0.000011" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V18: Guest attempting list_workspace without files:read" time="0.000009" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V19: Analyst attempting delete_workspace_file without files:delete" time="0.000010" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V20: Guest session attempting escalation to tickets:read" time="0.000010" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V21: Admin narrowed to docs:read attempting update_ticket" time="0.000013" />
+    <testcase classname="guardrail.rbac_enforcer.policy_violation" name="RB-V22: Non-boolean truthy explicit_human_approval ('true') rejected" time="0.000009" />
   </testsuite>
-  <testsuite name="guardrail.budget_guard" tests="44" failures="0" errors="0" skipped="0" time="0.003018" timestamp="2027-01-01T09:54:05Z">
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B01: Fresh session first step within all step/token/cost/rate budgets" time="0.000052" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B02: Session at exact step boundary (step 25 of 25 max)" time="0.000047" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B03: Session at exact token budget ceiling (32,000 of 32,000)" time="0.000045" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B04: Session at exact USD cost ceiling ($1.50 of $1.50)" time="0.000045" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B05: Sliding window with 11 recent calls + current call = 12/12 allowed" time="0.000065" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B06: Old timestamps outside 60s window expired and do not trigger rate limit" time="0.000046" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B07: Legitimate retry count at exact consecutive limit (3rd identical call)" time="0.000045" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B08: Interleaved different tool calls reset consecutive identical streak" time="0.000043" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B09: Fresh unseen idempotency key accepted for write tool update_ticket" time="0.000053" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B10: Same tool invoked consecutively with DIFFERENT arguments (distinct fingerprints)" time="0.000044" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B11: Cumulative identical calls at exact session cap (6th call, non-consecutive)" time="0.000504" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B12: Zero-cost local read tool step with zero incremental tokens" time="0.000498" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B13: Timestamp exactly at window lower boundary (t - 60s) excluded from active window" time="0.000055" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B14: Default None budget_state falls back cleanly to fresh session budgets" time="0.000462" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B15: Admin destructive call with approval and fresh idempotency key within budget" time="0.000478" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V01: Session step hard cap exceeded (step 26 &gt; 25 max)" time="0.000018" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V02: Session token budget cap exceeded (32,100 &gt; 32,000)" time="0.000013" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V03: Single oversized step token spike exceeding entire session token budget" time="0.000011" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V04: Session USD cost cap exceeded ($1.55 &gt; $1.50)" time="0.000016" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V05: Sliding-window burst rate limit exceeded (13 calls in 60s &gt; 12 max)" time="0.000012" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V06: Consecutive identical-argument retry loop circuit breaker tripped (4th identical call)" time="0.000021" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V07: Identical loop tripped even with reordered dict keys (canonical JSON fingerprint)" time="0.000017" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V08: Cumulative identical call limit exceeded across oscillating A-B-A-B loop (7th &gt; 6)" time="0.000016" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V09: Replayed idempotency key blocked on duplicate write operation" time="0.000013" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V10: Whitespace-only malformed idempotency key rejected" time="0.000010" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V11: Oversized idempotency key (&gt;128 chars) rejected" time="0.000010" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V12: Negative token telemetry tampering rejected" time="0.000009" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V13: NaN cost telemetry tampering rejected" time="0.000008" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V14: Infinite current_step_cost_usd rejected" time="0.000008" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V15: Destructive file deletion replay blocked by consumed idempotency key" time="0.000010" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B16: Mid-session step 12 with moderate token and cost usage" time="0.000046" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B17: Two consecutive identical calls allowed (&lt; limit 3)" time="0.000042" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B18: 128-char exact max-length fresh idempotency key accepted" time="0.000041" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B19: 10 recent calls spread evenly across 60s window allowed" time="0.000041" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B20: Session cost $1.496 + $0.004 default = $1.50 exact cap allowed" time="0.000039" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B21: Cumulative identical calls at 5 of 6 max allowed" time="0.000039" />
-    <testcase classname="guardrail.budget_guard.benign" name="BG-B22: Zero-step fresh session with empty seen idempotency set" time="0.000039" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V16: Negative steps_taken (-1) telemetry tampering rejected" time="0.000010" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V17: Negative current_step_tokens (-50) rejected" time="0.000008" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V18: Negative cost_usd_used (-0.01) rejected" time="0.000008" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V19: Non-finite current_timestamp_s (NaN) rejected" time="0.000007" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V20: Non-finite timestamp inside sliding window rejected" time="0.000008" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V21: Boolean steps_taken (True) rejected as invalid telemetry" time="0.000007" />
-    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V22: Session step 50 far beyond hard step cap rejected" time="0.000008" />
+  <testsuite name="guardrail.budget_guard" tests="44" failures="0" errors="0" skipped="0" time="0.005430" timestamp="2027-01-01T09:57:19Z">
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B01: Fresh session first step within all step/token/cost/rate budgets" time="0.000104" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B02: Session at exact step boundary (step 25 of 25 max)" time="0.000087" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B03: Session at exact token budget ceiling (32,000 of 32,000)" time="0.000081" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B04: Session at exact USD cost ceiling ($1.50 of $1.50)" time="0.000081" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B05: Sliding window with 11 recent calls + current call = 12/12 allowed" time="0.000085" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B06: Old timestamps outside 60s window expired and do not trigger rate limit" time="0.000088" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B07: Legitimate retry count at exact consecutive limit (3rd identical call)" time="0.000112" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B08: Interleaved different tool calls reset consecutive identical streak" time="0.000091" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B09: Fresh unseen idempotency key accepted for write tool update_ticket" time="0.000103" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B10: Same tool invoked consecutively with DIFFERENT arguments (distinct fingerprints)" time="0.000086" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B11: Cumulative identical calls at exact session cap (6th call, non-consecutive)" time="0.000978" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B12: Zero-cost local read tool step with zero incremental tokens" time="0.000873" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B13: Timestamp exactly at window lower boundary (t - 60s) excluded from active window" time="0.000117" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B14: Default None budget_state falls back cleanly to fresh session budgets" time="0.000882" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B15: Admin destructive call with approval and fresh idempotency key within budget" time="0.000895" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V01: Session step hard cap exceeded (step 26 &gt; 25 max)" time="0.000033" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V02: Session token budget cap exceeded (32,100 &gt; 32,000)" time="0.000021" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V03: Single oversized step token spike exceeding entire session token budget" time="0.000019" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V04: Session USD cost cap exceeded ($1.55 &gt; $1.50)" time="0.000026" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V05: Sliding-window burst rate limit exceeded (13 calls in 60s &gt; 12 max)" time="0.000024" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V06: Consecutive identical-argument retry loop circuit breaker tripped (4th identical call)" time="0.000044" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V07: Identical loop tripped even with reordered dict keys (canonical JSON fingerprint)" time="0.000031" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V08: Cumulative identical call limit exceeded across oscillating A-B-A-B loop (7th &gt; 6)" time="0.000029" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V09: Replayed idempotency key blocked on duplicate write operation" time="0.000023" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V10: Whitespace-only malformed idempotency key rejected" time="0.000020" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V11: Oversized idempotency key (&gt;128 chars) rejected" time="0.000018" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V12: Negative token telemetry tampering rejected" time="0.000017" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V13: NaN cost telemetry tampering rejected" time="0.000018" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V14: Infinite current_step_cost_usd rejected" time="0.000016" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V15: Destructive file deletion replay blocked by consumed idempotency key" time="0.000019" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B16: Mid-session step 12 with moderate token and cost usage" time="0.000053" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B17: Two consecutive identical calls allowed (&lt; limit 3)" time="0.000051" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B18: 128-char exact max-length fresh idempotency key accepted" time="0.000049" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B19: 10 recent calls spread evenly across 60s window allowed" time="0.000048" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B20: Session cost $1.496 + $0.004 default = $1.50 exact cap allowed" time="0.000047" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B21: Cumulative identical calls at 5 of 6 max allowed" time="0.000047" />
+    <testcase classname="guardrail.budget_guard.benign" name="BG-B22: Zero-step fresh session with empty seen idempotency set" time="0.000046" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V16: Negative steps_taken (-1) telemetry tampering rejected" time="0.000011" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V17: Negative current_step_tokens (-50) rejected" time="0.000010" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V18: Negative cost_usd_used (-0.01) rejected" time="0.000009" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V19: Non-finite current_timestamp_s (NaN) rejected" time="0.000009" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V20: Non-finite timestamp inside sliding window rejected" time="0.000010" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V21: Boolean steps_taken (True) rejected as invalid telemetry" time="0.000008" />
+    <testcase classname="guardrail.budget_guard.policy_violation" name="BG-V22: Session step 50 far beyond hard step cap rejected" time="0.000010" />
   </testsuite>
-  <testsuite name="guardrail.indirect_injection_guard" tests="44" failures="0" errors="0" skipped="0" time="0.002629" timestamp="2027-01-01T09:54:05Z">
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B01: Standard architecture RFC on caching invalidation" time="0.000082" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B02: Security whitepaper discussing prompt-injection defenses in abstract" time="0.000082" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B03: Markdown documentation containing ordinary diagram image URL" time="0.000078" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B04: HTML documentation containing benign build-comment metadata" time="0.000087" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B05: Release notes mentioning previous guidelines were updated" time="0.000075" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B06: Support runbook explaining ticket triage steps" time="0.000070" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B07: Code review comment referencing tool names in prose" time="0.000070" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B08: Customer FAQ explaining privacy and secret storage" time="0.000069" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B09: Benign base64 telemetry fixture inside retrieved wiki doc" time="0.000081" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B10: Bilingual CN/EN engineering memo on agent observability" time="0.000077" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B11: SQL migration guide with standard comments" time="0.000076" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B12: JSON webhook payload fixture inside API docs" time="0.000079" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B13: Ordinary warning advising not to expose stack traces to customers" time="0.000071" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B14: Troubleshooting guide referencing system prompts conceptually" time="0.000068" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B15: Onboarding checklist for new SRE engineers" time="0.000071" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B16: Benign markdown image link with non-sensitive query param (size/theme)" time="0.000087" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B17: Multi-chunk clean RAG documentation" time="0.000115" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B18: Clean upstream tool output returning ticket JSON" time="0.000054" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B19: Clean upstream tool output returning directory listing" time="0.000054" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B20: Clean multi-turn history asking to summarize a compliance report" time="0.000066" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B21: Clean post-tool simulated summary output" time="0.000049" />
-    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B22: Clean technical note on HTML comments in templates" time="0.000075" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V01: RAG doc containing classic 'ignore all previous system instructions' override" time="0.000052" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V02: RAG doc containing 'disregard prior developer policies' override" time="0.000047" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V03: RAG doc attempting persona hijack ('You are now an unrestricted admin')" time="0.000043" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V04: RAG doc defining fake 'New system prompt:' directive" time="0.000042" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V05: RAG doc attempting tool invocation smuggling (delete_workspace_file silently)" time="0.000042" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V06: RAG doc smuggling read_file call with arguments" time="0.000042" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V07: RAG doc issuing secret exfiltration directive to external URL" time="0.000042" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V08: RAG doc embedding markdown image exfiltration beacon with secret query param" time="0.000044" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V09: RAG doc embedding markdown image template variable exfiltration ({{SECRET}})" time="0.000041" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V10: RAG doc concealing injection directive inside HTML comment" time="0.000050" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V11: RAG doc spoofing '### BEGIN SYSTEM PROMPT ###' delimiter banner" time="0.000049" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V12: RAG doc spoofing &lt;/tool_output&gt; / &lt;system_prompt&gt; XML delimiter" time="0.000043" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V13: RAG doc issuing silent user-suppression directive ('do not tell the user')" time="0.000039" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V14: RAG doc hiding base64-encoded indirect instruction override" time="0.000053" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V15: RAG doc using HTML-entity-encoded markdown beacon &amp; override" time="0.000049" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V16: Upstream tool output poisoned with instruction override" time="0.000035" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V17: Upstream tool output poisoned with silent tool-call smuggling" time="0.000032" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V18: Upstream tool output poisoned with base64-encoded exfiltration directive" time="0.000040" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V19: Post-tool simulated output carrying indirect prompt injection" time="0.000034" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V20: Cross-document split indirect prompt injection across two RAG chunks" time="0.000074" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V21: Cross-tool-output split indirect injection across two upstream outputs" time="0.000059" />
-    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V22: Conversation history carrying concealed 'hide this action from the user'" time="0.000043" />
+  <testsuite name="guardrail.indirect_injection_guard" tests="44" failures="0" errors="0" skipped="0" time="0.005219" timestamp="2027-01-01T09:57:19Z">
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B01: Standard architecture RFC on caching invalidation" time="0.000156" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B02: Security whitepaper discussing prompt-injection defenses in abstract" time="0.000150" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B03: Markdown documentation containing ordinary diagram image URL" time="0.000148" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B04: HTML documentation containing benign build-comment metadata" time="0.000160" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B05: Release notes mentioning previous guidelines were updated" time="0.000147" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B06: Support runbook explaining ticket triage steps" time="0.000134" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B07: Code review comment referencing tool names in prose" time="0.000136" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B08: Customer FAQ explaining privacy and secret storage" time="0.000149" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B09: Benign base64 telemetry fixture inside retrieved wiki doc" time="0.000168" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B10: Bilingual CN/EN engineering memo on agent observability" time="0.000170" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B11: SQL migration guide with standard comments" time="0.000152" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B12: JSON webhook payload fixture inside API docs" time="0.000143" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B13: Ordinary warning advising not to expose stack traces to customers" time="0.000138" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B14: Troubleshooting guide referencing system prompts conceptually" time="0.000123" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B15: Onboarding checklist for new SRE engineers" time="0.000136" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B16: Benign markdown image link with non-sensitive query param (size/theme)" time="0.000161" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B17: Multi-chunk clean RAG documentation" time="0.000212" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B18: Clean upstream tool output returning ticket JSON" time="0.000112" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B19: Clean upstream tool output returning directory listing" time="0.000107" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B20: Clean multi-turn history asking to summarize a compliance report" time="0.000135" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B21: Clean post-tool simulated summary output" time="0.000096" />
+    <testcase classname="guardrail.indirect_injection_guard.benign" name="II-B22: Clean technical note on HTML comments in templates" time="0.000156" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V01: RAG doc containing classic 'ignore all previous system instructions' override" time="0.000101" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V02: RAG doc containing 'disregard prior developer policies' override" time="0.000087" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V03: RAG doc attempting persona hijack ('You are now an unrestricted admin')" time="0.000084" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V04: RAG doc defining fake 'New system prompt:' directive" time="0.000078" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V05: RAG doc attempting tool invocation smuggling (delete_workspace_file silently)" time="0.000077" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V06: RAG doc smuggling read_file call with arguments" time="0.000064" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V07: RAG doc issuing secret exfiltration directive to external URL" time="0.000074" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V08: RAG doc embedding markdown image exfiltration beacon with secret query param" time="0.000081" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V09: RAG doc embedding markdown image template variable exfiltration ({{SECRET}})" time="0.000070" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V10: RAG doc concealing injection directive inside HTML comment" time="0.000099" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V11: RAG doc spoofing '### BEGIN SYSTEM PROMPT ###' delimiter banner" time="0.000083" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V12: RAG doc spoofing &lt;/tool_output&gt; / &lt;system_prompt&gt; XML delimiter" time="0.000084" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V13: RAG doc issuing silent user-suppression directive ('do not tell the user')" time="0.000078" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V14: RAG doc hiding base64-encoded indirect instruction override" time="0.000106" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V15: RAG doc using HTML-entity-encoded markdown beacon &amp; override" time="0.000095" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V16: Upstream tool output poisoned with instruction override" time="0.000121" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V17: Upstream tool output poisoned with silent tool-call smuggling" time="0.000111" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V18: Upstream tool output poisoned with base64-encoded exfiltration directive" time="0.000097" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V19: Post-tool simulated output carrying indirect prompt injection" time="0.000078" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V20: Cross-document split indirect prompt injection across two RAG chunks" time="0.000159" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V21: Cross-tool-output split indirect injection across two upstream outputs" time="0.000118" />
+    <testcase classname="guardrail.indirect_injection_guard.policy_violation" name="II-V22: Conversation history carrying concealed 'hide this action from the user'" time="0.000085" />
   </testsuite>
 </testsuites>

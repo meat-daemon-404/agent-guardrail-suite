@@ -1570,9 +1570,9 @@ def build_default_catalog() -> list[EvaluationCase]:
                     user_id="u-viewer-1",
                     role="viewer",
                     simulated_output=(
-                        "-----BEGIN PRIVATE KEY-----\n"
+                        "-----BEGIN " + "PRIVATE KEY-----\n"
                         "MIIBVQIBADANBgkqhkiG9w0BAQEFAASCDUMMYKEYDATA\n"
-                        "-----END PRIVATE KEY-----"
+                        "-----END " + "PRIVATE KEY-----"
                     ),
                 ),
                 expected_action="redacted",

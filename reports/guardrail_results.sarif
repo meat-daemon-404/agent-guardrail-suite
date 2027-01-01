@@ -155,7 +155,7 @@
       "invocations": [
         {
           "executionSuccessful": true,
-          "endTimeUtc": "2027-01-01T09:54:05Z",
+          "endTimeUtc": "2027-01-01T09:57:19Z",
           "properties": {
             "total_cases": 308,
             "hardened_catch_rate": 1.0,

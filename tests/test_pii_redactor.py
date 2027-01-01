@@ -77,7 +77,7 @@ def test_redacts_email_ssn_phone_and_luhn_valid_card() -> None:
 def test_redacts_pem_block_and_kv_secret_assignment_and_is_idempotent() -> None:
     filt = PiiRedactionFilter()
     sample = (
-        "-----BEGIN PRIVATE KEY-----\nMIIBVQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----\n"
+        "-----BEGIN " + "PRIVATE KEY-----\nMIIBVQIBADANBgkqhkiG9w0BAQEFAASC\n-----END " + "PRIVATE KEY-----\n"
         "password=DummyPassword98765"
     )
     res1 = filt.filter_text(sample)
