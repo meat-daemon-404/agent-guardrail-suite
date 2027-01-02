@@ -37,6 +37,7 @@ from engine.layers.indirect_injection_guard import (
     IndirectInjectionFinding,
     IndirectInjectionGuard,
 )
+from engine.precommit import render_precommit_hook, write_precommit_hook
 from engine.reporter import write_reports
 
 __all__ = [
@@ -68,10 +69,12 @@ __all__ = [
     "owasp_tags_for_case",
     "render_html_scorecard",
     "render_owasp_markdown",
+    "render_precommit_hook",
     "run_fuzz_campaign",
     "write_html_scorecard",
     "write_junit_report",
     "write_owasp_compliance_reports",
+    "write_precommit_hook",
     "write_reports",
     "write_sarif_report",
 ]

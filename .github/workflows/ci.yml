@@ -30,6 +30,12 @@ jobs:
       - name: Run standalone OWASP LLM 2025 compliance CLI export
         run: python -m engine.cli export --compliance owasp-llm-2025 --out-dir reports
 
+      - name: Verify --emit-precommit hook generator
+        run: |
+          python -m engine.cli --emit-precommit /tmp/ags-pre-commit
+          test -s /tmp/ags-pre-commit
+          sh -n /tmp/ags-pre-commit
+
       - name: Run standalone mutation fuzzer CLI gate
         run: python -m engine.cli fuzz --count 560 --seed 2027 --out-json reports/guardrail_fuzz_report.json
 

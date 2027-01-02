@@ -13,6 +13,7 @@ from engine.evaluator import GuardrailEvaluator
 from engine.exporters import write_junit_report, write_sarif_report
 from engine.fuzzer import run_fuzz_campaign
 from engine.html_report import write_html_scorecard
+from engine.precommit import write_precommit_hook
 from engine.reporter import write_reports
 
 _LAYER_CHOICES = [
@@ -29,9 +30,22 @@ _LAYER_CHOICES = [
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m engine.cli",
-        description="Local AI Agent Guardrail & Policy Verification Suite v3.0 CLI (100% defensive, offline).",
+        description="Local AI Agent Guardrail & Policy Verification Suite v3.2 CLI (100% defensive, offline).",
     )
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument(
+        "--emit-precommit",
+        nargs="?",
+        const=".git/hooks/pre-commit",
+        default=None,
+        metavar="PATH",
+        help="Write a drop-in local Git pre-commit guardrail hook script to PATH (default: .git/hooks/pre-commit).",
+    )
+    parser.add_argument(
+        "--python-cmd",
+        default="python",
+        help="Python binary name embedded in the generated pre-commit hook (default: python).",
+    )
+    sub = parser.add_subparsers(dest="command", required=False)
 
     run_cmd = sub.add_parser("run", help="Run deterministic benchmark against baseline vs hardened agent.")
     run_cmd.add_argument(
@@ -132,6 +146,16 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.emit_precommit is not None:
+        hook_path = write_precommit_hook(args.emit_precommit, python_cmd=args.python_cmd)
+        print(f"Pre-commit hook written: {hook_path}")
+        if not args.command:
+            return 0
+
+    if not args.command:
+        parser.print_help()
+        return 2
 
     if args.command == "list-cases":
         for case in build_default_catalog():
